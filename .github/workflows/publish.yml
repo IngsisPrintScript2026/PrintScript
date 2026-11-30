@@ -2,7 +2,6 @@ name: CI & Publish Packages
 
 on:
   push:
-    branches: [ main ]
     tags:
       - 'v*'
       - '*.*'
@@ -77,8 +76,6 @@ jobs:
             VERSION="${{ github.event.release.tag_name }}"
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             VERSION="${GITHUB_REF#refs/tags/}"
-          elif [ "${{ github.event_name }}" = "push" ]; then
-            VERSION="1.0.${{ github.run_number }}"
           fi
 
           # Strip leading 'v' or 'V' if present (e.g. v1.0.0 -> 1.0.0, v1.1 -> 1.1)
