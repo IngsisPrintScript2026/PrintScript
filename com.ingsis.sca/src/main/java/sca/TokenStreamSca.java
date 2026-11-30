@@ -133,7 +133,6 @@ public class TokenStreamSca {
         recordViolationIfAny(name, argIndex, arg, violations);
     }
 
-    /** Tokens de un argumento: dónde empieza, dónde termina y si tiene algún operador. */
     private static final class Argument {
         private Token first;
         private Token last;

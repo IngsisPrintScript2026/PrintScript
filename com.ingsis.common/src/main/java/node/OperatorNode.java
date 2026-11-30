@@ -22,7 +22,6 @@ public record OperatorNode(
         return operatorType.symbol();
     }
 
-    /** Va desde el inicio del operando izquierdo hasta el fin del derecho. */
     @Override
     public SourceRange range() {
         SourceRange own = SourceRange.at(new Position(line, column));

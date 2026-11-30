@@ -39,7 +39,6 @@ public final class ScaNodes {
         return new CallFunctionNode(new IdentifierNode(function, 1, 1), List.of(args), 1, 1);
     }
 
-    /** {@code 1 + 2} con el '+' en (line, column): ocupa de column - 2 a column + 2. */
     public static OperatorNode sumAt(int line, int column) {
         return new OperatorNode(
                 OperatorType.PLUS,

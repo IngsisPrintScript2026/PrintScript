@@ -9,10 +9,6 @@ public record SourceRange(Position start, Position end) {
         return new SourceRange(position, position);
     }
 
-    /**
-     * Rango que ocupa {@code text} en el código fuente si empieza en {@code start}. El fin es la
-     * posición del último carácter (inclusive) y contempla saltos de línea dentro del texto.
-     */
     public static SourceRange spanning(Position start, String text) {
         if (start == null || start.line() == null || start.column() == null) {
             return new SourceRange(null, null);
