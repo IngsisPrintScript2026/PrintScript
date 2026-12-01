@@ -40,6 +40,13 @@ final class PrintScriptCli {
         return container.execInContainer("sh", "-c", command);
     }
 
+    ExecResult format(String version, String program, String config, String output, String stdin)
+            throws IOException, InterruptedException {
+        withProgram(program);
+        withConfig(config);
+        return run(stdin, "format", "-v", version, "-i", PROGRAM, "-c", CONFIG, "-o", output);
+    }
+
     String readFile(String path) throws IOException, InterruptedException {
         return container.execInContainer("cat", path).getStdout();
     }
