@@ -2,6 +2,7 @@ name: CI & Publish Packages
 
 on:
   push:
+    branches: [ main ]
     tags:
       - 'v*'
       - '*.*'
@@ -14,6 +15,11 @@ on:
         description: 'Immutable release version to publish (e.g. 1.0.0, 1.0.1, 1.1)'
         required: false
         default: ''
+
+# Serializa las publicaciones: dos merges seguidos no pueden calcular la misma versión.
+concurrency:
+  group: publish-packages
+  cancel-in-progress: false
 
 jobs:
   ci:
@@ -49,12 +55,14 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || github.event_name == 'release'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -76,6 +84,12 @@ jobs:
             VERSION="${{ github.event.release.tag_name }}"
           elif [[ "${{ github.ref }}" == refs/tags/* ]]; then
             VERSION="${GITHUB_REF#refs/tags/}"
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            # Merge a main: siguiente patch del último tag (v1.2.9 -> 1.2.10), así latest.release lo toma.
+            LATEST=$(git tag --list | sed 's/^[vV]//' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+            IFS=. read -r MAJOR MINOR PATCH <<< "${LATEST:-0.0.0}"
+            VERSION="${MAJOR}.${MINOR}.$((PATCH + 1))"
+            echo "create_tag=true" >> $GITHUB_OUTPUT
           fi
 
           # Strip leading 'v' or 'V' if present (e.g. v1.0.0 -> 1.0.0, v1.1 -> 1.1)
@@ -113,3 +127,10 @@ jobs:
           GITHUB_ACTOR: ${{ github.actor }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+
+      # Un tag creado con GITHUB_TOKEN no dispara otro workflow, así que no se publica dos veces.
+      - name: Tag Published Version
+        if: steps.release_version.outputs.create_tag == 'true'
+        run: |
+          git tag "v${{ steps.release_version.outputs.version }}"
+          git push origin "v${{ steps.release_version.outputs.version }}"
