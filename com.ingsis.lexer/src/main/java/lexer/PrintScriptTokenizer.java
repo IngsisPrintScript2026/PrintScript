@@ -40,7 +40,7 @@ public class PrintScriptTokenizer implements Tokenizer {
 
         return switch (matchResult) {
             case CorrectResult<TokenType>(TokenType value) -> {
-                Token token = new Token(value, text, sb.getStartPosition(), sb.getEndPosition());
+                Token token = new Token(value, text, sb.getStartPosition(), sb.getStartPosition());
                 yield new TokenizeResult.Complete(token);
             }
             case IncorrectResult<TokenType> failure -> evaluateFailure(text, failure.error());
