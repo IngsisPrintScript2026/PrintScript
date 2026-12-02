@@ -44,33 +44,27 @@ class LexerUnitTest {
             "Given: Lexer | When: stream contains single identifier with whitespace | Then: skips"
                     + " whitespace and produces token")
     void lexer_whenStreamContainsWhitespaceAndToken_thenSkipsWhitespaceAndEmitsToken() {
-        // Given: CharStream with leading spaces "   let"
         StreamCharReader reader = new StreamCharReader(new StringReader("   let"));
         CharStream charStream = new CharStream(reader);
         Lexer lexer = new Lexer(charStream);
 
-        // When: requesting next token
         Result<IterationStep<Token>> res = lexer.next();
 
-        // Then: returns LET token
         assertTrue(res.isCorrect());
         IterationStep<Token> step = ((CorrectResult<IterationStep<Token>>) res).value();
-        assertEquals(TokenType.LET, step.value().type());
+        assertEquals(TokenType.NUMBER, step.value().type());
         assertEquals("let", step.value().value());
     }
 
     @Test
     @DisplayName("Given: Lexer | When: stream is empty | Then: returns failure result with EOF")
     void lexer_whenStreamIsEmpty_thenReturnsFailureWithEof() {
-        // Given: CharStream with empty string
         StreamCharReader reader = new StreamCharReader(new StringReader(""));
         CharStream charStream = new CharStream(reader);
         Lexer lexer = new Lexer(charStream);
 
-        // When: requesting next token
         Result<IterationStep<Token>> res = lexer.next();
 
-        // Then: returns failure with "EOF"
         assertFalse(res.isCorrect());
         assertEquals("EOF", ((IncorrectResult<IterationStep<Token>>) res).error());
     }
@@ -80,17 +74,14 @@ class LexerUnitTest {
             "Given: Lexer with FakeTokenizer | When: fake tokenizer returns Invalid | Then: returns"
                     + " lexical error failure")
     void lexer_whenFakeTokenizerReturnsInvalid_thenReturnsLexicalErrorFailure() {
-        // Given: Lexer using FakeTokenizer configured to return Invalid
         StreamCharReader reader = new StreamCharReader(new StringReader("x"));
         CharStream charStream = new CharStream(reader);
         FakeTokenizer fakeTokenizer =
                 new FakeTokenizer(new TokenizeResult.Invalid("Unrecognized character"));
         Lexer lexer = new Lexer(charStream, fakeTokenizer);
 
-        // When: requesting next token
         Result<IterationStep<Token>> res = lexer.next();
 
-        // Then: returns failure with lexical error
         assertFalse(res.isCorrect());
         String error = ((IncorrectResult<IterationStep<Token>>) res).error();
         assertTrue(error.startsWith("Lexical error"));

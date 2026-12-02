@@ -174,7 +174,6 @@ En [`TokenStreamFormatter.java`](file:///home/elchurro274/Faculty/ingsis/PrintSc
      - [`SpaceAroundOperatorsRule`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.formatter/src/main/java/formatter/rule/SpaceAroundOperatorsRule.java): Normaliza espacios en `+`, `-`, `*`, `/`.
      - [`BracePositionRule`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.formatter/src/main/java/formatter/rule/BracePositionRule.java): Coloca `{` en la misma línea o en línea inferior.
      - [`IndentationRule`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.formatter/src/main/java/formatter/rule/IndentationRule.java): Calcula y aplica la sangría de espacios según la profundidad de bloques `{ }`.
-     - [`LinesAfterPrintlnRule`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.formatter/src/main/java/formatter/rule/LinesAfterPrintlnRule.java): Inserta líneas en blanco luego de invocar `println`.
 
 ---
 

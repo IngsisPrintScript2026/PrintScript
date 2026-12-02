@@ -48,7 +48,6 @@ com.ingsis.formatter/
 │       ├── SpaceAroundEqualsRule.java          # Espaciado alrededor del signo igual (=)
 │       ├── SpaceAroundOperatorsRule.java       # Espaciado alrededor de operadores (+, -, *, /)
 │       ├── LineBreakAfterStatementRule.java    # Salto de linea obligatorio tras punto y coma (;)
-│       ├── LinesAfterPrintlnRule.java          # Cantidad de saltos de linea tras println(...)
 │       ├── SingleSpaceSeparationRule.java      # Normalizacion a espacio simple
 │       ├── IndentationRule.java                # Sangria dentro de bloques segun profundidad
 │       └── BracePositionRule.java              # Posicion de llaves { en la misma linea o debajo

@@ -67,16 +67,13 @@ class LiteralAndSymbolParsersUnitTest {
             "Given: Literal parsers | When: parsing boolean and string tokens | Then: parses"
                     + " correct literal nodes")
     void literalParsers_whenParsingTokens_thenParsesCorrectLiteralNodes() {
-        // Given: Boolean and String literal tokens
         BooleanLiteralParser boolParser = new BooleanLiteralParser();
         TokenStreamAdapter boolStream =
                 new TokenStreamAdapter(
                         List.of(new Token(TokenType.BOOLEAN_LITERAL, "true", pos, pos)), 0);
 
-        // When: parsing boolean token
         Result<IterationStep<BooleanLiteralNode>> boolRes = boolParser.parse(boolStream);
 
-        // Then: boolean node has value true
         assertTrue(boolRes.isCorrect());
         assertEquals(
                 true,
@@ -85,16 +82,13 @@ class LiteralAndSymbolParsersUnitTest {
                         .value()
                         .rawValue());
 
-        // Given: String literal with double quotes
         StringLiteralParser strParser = new StringLiteralParser();
         TokenStreamAdapter strStream =
                 new TokenStreamAdapter(
                         List.of(new Token(TokenType.STRING_LITERAL, "\"hello\"", pos, pos)), 0);
 
-        // When: parsing double quoted string
         Result<IterationStep<StringLiteralNode>> strRes = strParser.parse(strStream);
 
-        // Then: string node has rawValue "hello"
         assertTrue(strRes.isCorrect());
         assertEquals(
                 "hello",
@@ -103,17 +97,14 @@ class LiteralAndSymbolParsersUnitTest {
                         .value()
                         .rawValue());
 
-        // Given: String literal with single quotes
         StringLiteralParser strSingleQuoteParser = new StringLiteralParser();
         TokenStreamAdapter strSingleQuoteStream =
                 new TokenStreamAdapter(
                         List.of(new Token(TokenType.STRING_LITERAL, "'world'", pos, pos)), 0);
 
-        // When: parsing single quoted string
         Result<IterationStep<StringLiteralNode>> singleRes =
                 strSingleQuoteParser.parse(strSingleQuoteStream);
 
-        // Then: string node has rawValue "world"
         assertTrue(singleRes.isCorrect());
         assertEquals(
                 "world",
@@ -122,7 +113,6 @@ class LiteralAndSymbolParsersUnitTest {
                         .value()
                         .rawValue());
 
-        // Given: LineExpressionParser wrapping string parser
         LineExpressionParser lineExprParser = new LineExpressionParser(asExprParser(strParser));
         TokenStreamAdapter lineStream =
                 new TokenStreamAdapter(
@@ -131,7 +121,6 @@ class LiteralAndSymbolParsersUnitTest {
                                 new Token(TokenType.SEMICOLON, ";", pos, pos)),
                         0);
 
-        // When & Then: line expression parser succeeds
         assertTrue(lineExprParser.parse(lineStream).isCorrect());
     }
 
@@ -140,16 +129,13 @@ class LiteralAndSymbolParsersUnitTest {
             "Given: 'let x: number;' | When: parsing the declaration | Then: emits a"
                     + " DeclarationKeywordNode whose value is Nil")
     void declarationParser_whenNoInitializer_thenValueIsNil() {
-        // Given
         DeclarationParser parser =
                 new DeclarationParser(
                         new IdentifierParser(), asExprParser(new NumberLiteralParser()));
         TokenStream stream = Sources.tokens("let x: number;");
 
-        // When
         Result<IterationStep<DeclarationKeywordNode>> res = parser.parse(stream);
 
-        // Then
         DeclarationKeywordNode node =
                 ((CorrectResult<IterationStep<DeclarationKeywordNode>>) res).value().value();
         assertEquals("x", node.identifierNode().name());
@@ -163,16 +149,13 @@ class LiteralAndSymbolParsersUnitTest {
             "Given: 'let x: number = 5;' | When: parsing the declaration | Then: emits a"
                     + " DeclarationKeywordNode with the parsed value")
     void declarationParser_whenInitializerPresent_thenKeepsTheValue() {
-        // Given
         DeclarationParser parser =
                 new DeclarationParser(
                         new IdentifierParser(), asExprParser(new NumberLiteralParser()));
         TokenStream stream = Sources.tokens("let x: number = 5;");
 
-        // When
         Result<IterationStep<DeclarationKeywordNode>> res = parser.parse(stream);
 
-        // Then
         IterationStep<DeclarationKeywordNode> step =
                 ((CorrectResult<IterationStep<DeclarationKeywordNode>>) res).value();
         assertTrue(step.value().expressionNode() instanceof NumberLiteralNode);
@@ -184,18 +167,15 @@ class LiteralAndSymbolParsersUnitTest {
             "Given: a declaration missing '=' or ';' | When: parsing it | Then: reports the"
                     + " unexpected token or the end of file")
     void declarationParser_whenEndingIsMalformed_thenReportsTheProblem() {
-        // Given
         DeclarationParser parser =
                 new DeclarationParser(
                         new IdentifierParser(), asExprParser(new NumberLiteralParser()));
 
-        // When
         Result<IterationStep<DeclarationKeywordNode>> missingEqual =
                 parser.parse(Sources.tokens("let x: number 5;"));
         Result<IterationStep<DeclarationKeywordNode>> missingSemicolon =
                 parser.parse(Sources.tokens("let x: number = 5"));
 
-        // Then
         assertTrue(
                 ((IncorrectResult<IterationStep<DeclarationKeywordNode>>) missingEqual)
                         .error()
@@ -211,7 +191,6 @@ class LiteralAndSymbolParsersUnitTest {
             "Given: GrammarRules and TokenMatchers | When: checking tokens | Then: matches expected"
                     + " predicates")
     void grammarRulesAndTokenMatchers_whenCheckingTokens_thenMatchesExpectedPredicates() {
-        // Given: GrammarRules and sample tokens
         GrammarRules r10 = GrammarRules.fromVersion(Version.V_1_0);
         assertNotNull(r10);
         GrammarRules r11 = GrammarRules.fromVersion(Version.V_1_1);
@@ -220,7 +199,6 @@ class LiteralAndSymbolParsersUnitTest {
         Token let = new Token(TokenType.LET, "let", pos, pos);
         Token semi = new Token(TokenType.SEMICOLON, ";", pos, pos);
 
-        // When & Then: TokenMatchers predicates
         assertTrue(TokenMatchers.isType(TokenType.LET).test(let));
         assertFalse(TokenMatchers.isType(TokenType.LET).test(semi));
         assertTrue(TokenMatchers.isTypeAndValue(TokenType.LET, "let").test(let));
@@ -234,7 +212,6 @@ class LiteralAndSymbolParsersUnitTest {
             "Given: ArgumentsParserUtils and BlockParserUtils | When: parsing separated list and"
                     + " block | Then: extracts elements correctly")
     void argumentsAndBlockParserUtils_whenParsingStreams_thenExtractsElementsCorrectly() {
-        // Given: parsers and tokens for empty and multi argument lists
         Parser<StringLiteralNode> strParser = new StringLiteralParser();
         Parser<StatementNode> stmtParser = ParserFactory.createParser(Version.V_1_0);
 
@@ -243,7 +220,6 @@ class LiteralAndSymbolParsersUnitTest {
                         new Token(TokenType.LPAREN, "(", pos, pos),
                         new Token(TokenType.RPAREN, ")", pos, pos));
 
-        // When: parsing empty args list
         Result<IterationStep<List<StringLiteralNode>>> emptyRes =
                 ArgumentsParserUtils.parseSeparatedList(
                         new TokenStreamAdapter(emptyArgs, 0),
@@ -251,7 +227,6 @@ class LiteralAndSymbolParsersUnitTest {
                         new ArgumentsParserUtils.Delimiters(
                                 SymbolType.LPAREN, SymbolType.RPAREN, SymbolType.COMMA));
 
-        // Then: returns empty list
         assertTrue(emptyRes.isCorrect());
         assertTrue(
                 ((CorrectResult<IterationStep<List<StringLiteralNode>>>) emptyRes)
@@ -259,7 +234,6 @@ class LiteralAndSymbolParsersUnitTest {
                         .value()
                         .isEmpty());
 
-        // Given: multi argument tokens ("a", "b")
         List<Token> multiArgs =
                 List.of(
                         new Token(TokenType.LPAREN, "(", pos, pos),
@@ -268,7 +242,6 @@ class LiteralAndSymbolParsersUnitTest {
                         new Token(TokenType.STRING_LITERAL, "\"b\"", pos, pos),
                         new Token(TokenType.RPAREN, ")", pos, pos));
 
-        // When: parsing separated list
         Result<IterationStep<List<StringLiteralNode>>> multiRes =
                 ArgumentsParserUtils.parseSeparatedList(
                         new TokenStreamAdapter(multiArgs, 0),
@@ -276,7 +249,6 @@ class LiteralAndSymbolParsersUnitTest {
                         new ArgumentsParserUtils.Delimiters(
                                 SymbolType.LPAREN, SymbolType.RPAREN, SymbolType.COMMA));
 
-        // Then: returns 2 arguments
         assertTrue(multiRes.isCorrect());
         assertEquals(
                 2,
@@ -285,7 +257,6 @@ class LiteralAndSymbolParsersUnitTest {
                         .value()
                         .size());
 
-        // Given: block tokens { let x: number = 5; }
         List<Token> blockTokens =
                 List.of(
                         new Token(TokenType.LBRACE, "{", pos, pos),
@@ -298,7 +269,6 @@ class LiteralAndSymbolParsersUnitTest {
                         new Token(TokenType.SEMICOLON, ";", pos, pos),
                         new Token(TokenType.RBRACE, "}", pos, pos));
 
-        // When: parsing code block
         Result<IterationStep<List<StatementNode>>> blockRes =
                 BlockParserUtils.parseBlock(
                         new TokenStreamAdapter(blockTokens, 0),
@@ -306,7 +276,6 @@ class LiteralAndSymbolParsersUnitTest {
                         SymbolType.LBRACE,
                         SymbolType.RBRACE);
 
-        // Then: block yields 1 statement node
         assertTrue(blockRes.isCorrect());
         assertEquals(
                 1,

@@ -32,13 +32,10 @@ class ScaRegressionIntegrationTest {
             "Given: the readInput rule on | When: an assignment receives readInput of an"
                     + " expression | Then: the violation is reported, as it is for declarations")
     void astSca_whenAssigningReadInputOfExpression_thenReportsViolation() {
-        // Given
         String source = "let n: string = \"x\";\nn = readInput(\"a\" + \"b\");\n";
 
-        // When
         List<String> found = violations(LintRunner.lint(source, READ_INPUT_RULE_ONLY));
 
-        // Then
         assertEquals(1, found.size(), found.toString());
         assertTrue(
                 found.get(0).contains("Function 'readInput'") && found.get(0).contains("line 2"));
@@ -49,13 +46,10 @@ class ScaRegressionIntegrationTest {
             "Given: only the readInput rule on | When: println receives an expression | Then:"
                     + " nothing is reported, println is not readInput")
     void astSca_whenOnlyReadInputRule_thenIgnoresPrintln() {
-        // Given
         String source = "println(1 + 2);\n";
 
-        // When
         List<String> found = violations(LintRunner.lint(source, READ_INPUT_RULE_ONLY));
 
-        // Then
         assertTrue(found.isEmpty(), found.toString());
     }
 }

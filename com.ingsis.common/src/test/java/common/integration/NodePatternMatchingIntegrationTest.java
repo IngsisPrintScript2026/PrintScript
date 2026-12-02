@@ -35,7 +35,6 @@ import token.TokenType;
 
 class NodePatternMatchingIntegrationTest {
 
-    // Sin rama default: si se agrega un nodo a la jerarquía sellada, esto deja de compilar.
     private static String tag(Node node) {
         return switch (node) {
             case ProgramNode p -> "prog";
@@ -58,7 +57,6 @@ class NodePatternMatchingIntegrationTest {
             "Given: sealed AST | When: switching exhaustively over heterogeneous nodes | Then:"
                     + " each node matches its own case")
     void sealedNode_whenSwitchingExhaustively_thenEachNodeMatchesItsCase() {
-        // Given: one instance of every node kind
         Token tok = new Token(TokenType.IDENTIFIER, "test", new Position(1, 1));
         IdentifierNode id = NodeFactory.createIdentifier(tok);
         NumberLiteralNode num = new NumberLiteralNode(BigDecimal.TEN, SourceRange.at(1, 1));
@@ -75,7 +73,6 @@ class NodePatternMatchingIntegrationTest {
         OperatorNode op = NodeFactory.createOperator(OperatorType.PLUS, num, num);
         ProgramNode prog = NodeFactory.createProgram(List.of(decl));
 
-        // When / Then: the exhaustive switch dispatches each node to its case
         assertEquals("decl", tag(decl));
         assertEquals("assign", tag(assign));
         assertEquals("if", tag(ifNode));
@@ -95,7 +92,6 @@ class NodePatternMatchingIntegrationTest {
             "Given: OperatorNode | When: deconstructing with a record pattern | Then: binds its"
                     + " components")
     void operatorNode_whenDeconstructedWithRecordPattern_thenBindsComponents() {
-        // Given: 1 + 2
         Node node =
                 new OperatorNode(
                         OperatorType.PLUS,
@@ -103,7 +99,6 @@ class NodePatternMatchingIntegrationTest {
                         new NumberLiteralNode(BigDecimal.TWO, SourceRange.at(1, 5)),
                         SourceRange.at(1, 3));
 
-        // When: matching with a nested record pattern
         String result =
                 switch (node) {
                     case OperatorNode(
@@ -115,7 +110,6 @@ class NodePatternMatchingIntegrationTest {
                     default -> "other";
                 };
 
-        // Then: the nested components are bound
         assertEquals("1 + 2", result);
     }
 }

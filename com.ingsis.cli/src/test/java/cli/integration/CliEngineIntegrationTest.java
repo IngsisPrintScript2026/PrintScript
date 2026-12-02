@@ -28,7 +28,6 @@ class CliEngineIntegrationTest {
             "Given: CliEngine direct methods | When: interpreting, validating, formatting, and"
                     + " analyzing | Then: executes pipeline successfully")
     void cliEngine_whenInvokingDirectMethods_thenExecutesPipeline() {
-        // Given: code and CliEngine
         String code =
                 """
                 let x: number = 42;
@@ -38,17 +37,14 @@ class CliEngineIntegrationTest {
         List<String> output = new ArrayList<>();
         CliEngine engine = new CliEngine();
 
-        // When: interpreting
         ByteArrayInputStream inInterp =
                 new ByteArrayInputStream(code.getBytes(StandardCharsets.UTF_8));
         Result<String> result = engine.interpret(Version.V_1_0, output::add, null, inInterp);
 
-        // Then: output contains "42"
         assertTrue(result.isCorrect(), "CLI Engine interpretation should succeed");
         assertEquals(1, output.size());
         assertEquals("42", output.get(0));
 
-        // When & Then: validate, format, analyze
         ByteArrayInputStream inVal =
                 new ByteArrayInputStream(code.getBytes(StandardCharsets.UTF_8));
         assertTrue(engine.validate(Version.V_1_0, inVal).isCorrect());
@@ -69,7 +65,6 @@ class CliEngineIntegrationTest {
                     + " arguments | Then: executes subcommands and exits with expected codes")
     void cliEngine_whenExecutingViaCommandLine_thenProcessesOperationsAndExitCodes()
             throws Exception {
-        // Given: temporary input, output, and config files
         File tempInput = File.createTempFile("printscript_input", ".prs");
         tempInput.deleteOnExit();
         try (FileWriter fw = new FileWriter(tempInput)) {
@@ -87,16 +82,13 @@ class CliEngineIntegrationTest {
 
         CommandLine cmd = new CommandLine(new CliEngine());
 
-        // When & Then: test execution and aliases
         assertEquals(0, cmd.execute("Execution", "-v", "1.0", "-i", tempInput.getAbsolutePath()));
         assertEquals(0, cmd.execute("interpret", "-v", "1.0", "-i", tempInput.getAbsolutePath()));
         assertEquals(0, cmd.execute("exec", "-v", "1.0", "-i", tempInput.getAbsolutePath()));
 
-        // When & Then: test validation and aliases
         assertEquals(0, cmd.execute("Validation", "-v", "1.0", "-i", tempInput.getAbsolutePath()));
         assertEquals(0, cmd.execute("validate", "-v", "1.0", "-i", tempInput.getAbsolutePath()));
 
-        // When & Then: test formatting and aliases
         assertEquals(
                 0,
                 cmd.execute(
@@ -130,7 +122,6 @@ class CliEngineIntegrationTest {
                         "-o",
                         tempOutput.getAbsolutePath()));
 
-        // When & Then: test analyzing and aliases
         assertEquals(
                 0,
                 cmd.execute(
@@ -144,10 +135,8 @@ class CliEngineIntegrationTest {
         assertEquals(0, cmd.execute("analyze", "-v", "1.0", "-i", tempInput.getAbsolutePath()));
         assertEquals(0, cmd.execute("lint", "-v", "1.0", "-i", tempInput.getAbsolutePath()));
 
-        // Unknown operation returns 1
         assertEquals(1, cmd.execute("UnknownOp", "-v", "1.0", "-i", tempInput.getAbsolutePath()));
 
-        // Syntax error file returns 1
         File tempBad = File.createTempFile("printscript_bad", ".prs");
         tempBad.deleteOnExit();
         try (FileWriter fw = new FileWriter(tempBad)) {

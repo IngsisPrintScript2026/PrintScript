@@ -24,7 +24,6 @@ class FormatServiceUnitTest {
             "Given: FormatService | When: formatting V1.0 pipeline | Then: writes formatted output"
                     + " to writer")
     void formatService_whenFormattingV10Pipeline_thenEmitsFormattedResult() {
-        // Given: unformatted V1.0 source code
         String inputCode =
                 """
                 let a: number = 12;
@@ -37,10 +36,8 @@ class FormatServiceUnitTest {
                 new ByteArrayInputStream(inputCode.getBytes(StandardCharsets.UTF_8));
         StringWriter writer = new StringWriter();
 
-        // When: formatting stream
         Result<String> result = formatService.format(Version.V_1_0, in, writer);
 
-        // Then: output contains formatted statements
         assertTrue(result.isCorrect(), "FormatService pipeline should succeed");
         String formatted = writer.toString();
         assertTrue(formatted.contains("let a: number = 12;"));
@@ -53,7 +50,6 @@ class FormatServiceUnitTest {
             "Given: FormatService with YAML rules | When: formatting with custom rules | Then:"
                     + " applies rules to output")
     void formatService_whenFormattingWithYamlRules_thenAppliesConfiguredRules() {
-        // Given: YAML config and input code
         String yamlConfig =
                 """
                 space-before-colon: true
@@ -77,10 +73,8 @@ class FormatServiceUnitTest {
                 new ByteArrayInputStream(yamlConfig.getBytes(StandardCharsets.UTF_8));
         StringWriter writer = new StringWriter();
 
-        // When: formatting with config
         Result<String> result = formatService.format(Version.V_1_1, in, config, writer);
 
-        // Then: formatting complies with YAML rules
         assertTrue(result.isCorrect());
         String formatted = writer.toString();
         assertTrue(formatted.contains("const flag : boolean=true;"));
@@ -92,7 +86,6 @@ class FormatServiceUnitTest {
             "Given: FormatService vs ExecuteService | When: code is semantically invalid | Then:"
                     + " formatting succeeds but execution fails")
     void formatService_whenCodeIsSemanticallyInvalid_thenFormattingSucceedsButExecutionFails() {
-        // Given: syntactically valid code with semantic error (reassigning const)
         String inputCode =
                 """
                 const x: number = 5;
@@ -104,10 +97,8 @@ class FormatServiceUnitTest {
                 new ByteArrayInputStream(inputCode.getBytes(StandardCharsets.UTF_8));
         StringWriter writer = new StringWriter();
 
-        // When: formatting code
         Result<String> formatResult = formatService.format(Version.V_1_1, inFormat, writer);
 
-        // Then: formatting succeeds
         assertTrue(
                 formatResult.isCorrect(),
                 "Formatting syntactically valid code should succeed even if semantic checks fail");
@@ -115,13 +106,11 @@ class FormatServiceUnitTest {
         assertTrue(formatted.contains("const x: number = 5;"));
         assertTrue(formatted.contains("x = 10;"));
 
-        // When: executing same code
         ExecuteService executeService = new ExecuteService();
         ByteArrayInputStream inExec =
                 new ByteArrayInputStream(inputCode.getBytes(StandardCharsets.UTF_8));
         Result<String> execResult = executeService.execute(Version.V_1_1, null, null, inExec);
 
-        // Then: execution fails on semantic check
         assertFalse(
                 execResult.isCorrect(),
                 "Execution should fail during semantic checks due to constant re-assignment");

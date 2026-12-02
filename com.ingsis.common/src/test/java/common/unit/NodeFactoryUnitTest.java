@@ -44,7 +44,6 @@ class NodeFactoryUnitTest {
             "Given: NodeFactory | When: creating AST nodes | Then: properties and hierarchies match"
                     + " expectations")
     void nodeFactory_whenCreatingNodes_thenPropertiesAndHierarchiesMatchExpectations() {
-        // Given: tokens for AST node creation
         Token idTok = new Token(TokenType.IDENTIFIER, "x", new Position(1, 1));
         Token numTok = new Token(TokenType.NUMBER_LITERAL, "42", new Position(1, 5));
         Token letTok = new Token(TokenType.LET, "let", new Position(1, 1));
@@ -53,7 +52,6 @@ class NodeFactoryUnitTest {
         SourceRange whileRange = new SourceRange(new Position(3, 1), new Position(5, 1));
         SourceRange callRange = new SourceRange(new Position(1, 1), new Position(1, 12));
 
-        // When: creating nodes through NodeFactory and direct constructors
         IdentifierNode idNode = NodeFactory.createIdentifier(idTok);
         NumberLiteralNode numNode =
                 new NumberLiteralNode(new BigDecimal("42"), SourceRange.at(1, 5));
@@ -87,7 +85,6 @@ class NodeFactoryUnitTest {
         OperatorNode opNode = NodeFactory.createOperator(OperatorType.PLUS, numNode, numNode);
         ProgramNode prog = NodeFactory.createProgram(List.of(decl1, assign, ifNode));
 
-        // Then: all nodes preserve expected symbols, children, and properties
         assertEquals("x", idNode.name());
         assertEquals(1, idNode.line());
         assertEquals(1, idNode.column());
@@ -184,11 +181,9 @@ class NodeFactoryUnitTest {
             "Given: DataType, DeclarationType, OperatorType | When: querying enums | Then:"
                     + " conversions and predicates succeed")
     void enums_whenQueried_thenConversionsAndPredicatesSucceed() {
-        // Given: tokens and strings for DataType, DeclarationType, OperatorType
         Token boolTok = new Token(TokenType.BOOLEAN, "boolean", new Position(1, 1));
         Token letTok = new Token(TokenType.LET, "let", new Position(1, 1));
 
-        // When & Then: verify DataType queries
         assertTrue(DataType.exists(boolTok));
         assertTrue(DataType.exists(TokenType.STRING));
         assertFalse(DataType.exists((Token) null));
@@ -199,7 +194,6 @@ class NodeFactoryUnitTest {
         assertEquals(Optional.empty(), DataType.fromKeyword("UNKNOWN"));
         assertEquals(Optional.empty(), DataType.fromKeyword(null));
 
-        // When & Then: verify DeclarationType queries
         assertTrue(DeclarationType.exists(letTok));
         assertTrue(DeclarationType.exists(TokenType.CONST));
         assertFalse(DeclarationType.exists((Token) null));
@@ -212,7 +206,6 @@ class NodeFactoryUnitTest {
         assertEquals(Optional.of(DeclarationType.LET), DeclarationType.fromKeyword("LET"));
         assertEquals(Optional.empty(), DeclarationType.fromKeyword(null));
 
-        // When & Then: verify OperatorType queries
         assertTrue(OperatorType.isOperator("+"));
         assertTrue(OperatorType.isOperator("-"));
         assertTrue(OperatorType.isOperator("*"));

@@ -70,16 +70,13 @@ class CharStreamUnitTest {
             "Given: a stream that already read 'a' | When: unreading 'a' and reading again | Then:"
                     + " 'a' is returned again")
     void charStream_whenCharIsUnread_thenNextReadReturnsItAgain() {
-        // Given
         CharStream stream = new CharStream(new FakeCharReader("ab"));
         IterationStep<MetaCharacter> first = read(stream);
         SafeIterator<MetaCharacter> afterA = first.nextStream();
 
-        // When
         afterA.unread(first.value());
         IterationStep<MetaCharacter> again = read(afterA);
 
-        // Then
         assertEquals('a', again.value().character());
     }
 
@@ -88,14 +85,11 @@ class CharStreamUnitTest {
             "Given: a stream | When: unreading null | Then: nothing is pushed back and the next"
                     + " char is unchanged")
     void charStream_whenUnreadingNull_thenStreamIsUnchanged() {
-        // Given
         CharStream stream = new CharStream(new FakeCharReader("z"));
 
-        // When
         stream.unread(null);
         IterationStep<MetaCharacter> step = read(stream);
 
-        // Then
         assertEquals('z', step.value().character());
     }
 
@@ -104,14 +98,11 @@ class CharStreamUnitTest {
             "Given: a reader whose unread throws IOException | When: unreading a char | Then: the"
                     + " error is swallowed and the stream keeps working")
     void charStream_whenReaderUnreadFails_thenErrorIsSwallowed() {
-        // Given
         CharStream stream = new CharStream(new StubFailingUnreadReader());
 
-        // When
         stream.unread(new MetaCharacter('x', new Position(1, 1)));
         IterationStep<MetaCharacter> step = read(stream);
 
-        // Then
         assertEquals('a', step.value().character());
     }
 
@@ -122,16 +113,13 @@ class CharStreamUnitTest {
                     + "b' (Windows line ending) | When: reading up to 'b' | Then: 'b' is at line 2,"
                     + " column 1")
     void charStream_whenSourceUsesCrLf_thenNextLineStartsAtColumnOne() {
-        // Given
         SafeIterator<MetaCharacter> stream = new CharStream(new FakeCharReader("a\r\nb"));
 
-        // When
         for (int i = 0; i < 3; i++) {
             stream = read(stream).nextStream();
         }
         MetaCharacter b = read(stream).value();
 
-        // Then
         assertEquals(new Position(2, 1), b.position());
     }
 
@@ -140,13 +128,10 @@ class CharStreamUnitTest {
             "Given: source 'ab' | When: reading the second char | Then: it is at line 1, column"
                     + " 2")
     void charStream_whenReadingSecondChar_thenColumnAdvances() {
-        // Given
         CharStream stream = new CharStream(new FakeCharReader("ab"));
 
-        // When
         MetaCharacter second = read(read(stream).nextStream()).value();
 
-        // Then
         assertEquals(new Position(1, 2), second.position());
     }
 }

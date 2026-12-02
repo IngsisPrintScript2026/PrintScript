@@ -11,7 +11,6 @@ import java.util.List;
 import node.StatementNode;
 import result.Result;
 
-// Iterador persistente sobre una lista de nodos; al agotarse devuelve "EOF" o el error indicado.
 public final class FakeStatementIterator implements SafeIterator<StatementNode> {
     private final List<StatementNode> statements;
     private final int index;

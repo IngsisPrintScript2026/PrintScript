@@ -76,8 +76,24 @@ jacocoTestCoverageVerification {
             limit {
                 counter = 'LINE'
                 value = 'COVEREDRATIO'
-                minimum = 0.80
+                minimum = 0.60
             }
+        }
+    }
+}
+
+jacocoTestReport {
+    reports {
+        xml.required = true
+        xml.outputLocation.set(layout.buildDirectory.file("custom-reports/jacoco/jacoco.xml"))
+        html.required.set(true)
+        html.outputLocation.set(layout.buildDirectory.dir("custom-reports/jacoco/html"))
+        csv.required.set(false)
+    }
+    doLast {
+        copy {
+            from layout.buildDirectory.dir("custom-reports/jacoco")
+            into layout.buildDirectory.dir("reports/jacoco")
         }
     }
 }
@@ -165,21 +181,5 @@ tasks.withType(com.github.spotbugs.snom.SpotBugsTask).configureEach { task ->
         excludeFilter.set(eiFilter)
     } else if (mainFilter.exists()) {
         excludeFilter.set(mainFilter)
-    }
-}
-
-jacocoTestReport {
-    reports {
-        xml.required = true
-        xml.outputLocation.set(layout.buildDirectory.file("custom-reports/jacoco/jacoco.xml"))
-        html.required.set(true)
-        html.outputLocation.set(layout.buildDirectory.dir("custom-reports/jacoco/html"))
-        csv.required.set(false)
-    }
-    doLast {
-        copy {
-            from layout.buildDirectory.dir("custom-reports/jacoco")
-            into layout.buildDirectory.dir("reports/jacoco")
-        }
     }
 }

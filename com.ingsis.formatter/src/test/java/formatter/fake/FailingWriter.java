@@ -19,7 +19,5 @@ public final class FailingWriter extends Writer {
     }
 
     @Override
-    public void close() {
-        // nothing to release
-    }
+    public void close() {}
 }

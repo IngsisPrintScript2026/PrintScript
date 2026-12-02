@@ -52,13 +52,10 @@ class StatementParserCanStartUnitTest {
             "Given: a declaration parser for 'let' | When: the stream starts with 'let' | Then:"
                     + " it can start the statement")
     void declarationParser_whenStreamStartsWithLet_thenCanStart() {
-        // Given
         DeclarationParser parser = letOnlyDeclarationParser();
 
-        // When
         boolean canStart = parser.canStart(streamOf(token(TokenType.LET, "let", 1)));
 
-        // Then
         assertTrue(canStart);
     }
 
@@ -67,13 +64,10 @@ class StatementParserCanStartUnitTest {
             "Given: a declaration parser for 'let' only (1.0) | When: the stream starts with"
                     + " 'const' | Then: it does not claim the statement")
     void declarationParser_whenKeywordNotInVersion_thenCannotStart() {
-        // Given
         DeclarationParser parser = letOnlyDeclarationParser();
 
-        // When
         boolean canStart = parser.canStart(streamOf(token(TokenType.CONST, "const", 1)));
 
-        // Then
         assertFalse(canStart);
     }
 
@@ -82,17 +76,14 @@ class StatementParserCanStartUnitTest {
             "Given: an assign parser | When: the stream is 'x =' | Then: it can start the"
                     + " statement")
     void assignParser_whenIdentifierFollowedByEqual_thenCanStart() {
-        // Given
         AssignParser parser = new AssignParser(NO_IDENTIFIER, NO_EXPRESSION);
 
-        // When
         boolean canStart =
                 parser.canStart(
                         streamOf(
                                 token(TokenType.IDENTIFIER, "x", 1),
                                 token(TokenType.EQUAL, "=", 3)));
 
-        // Then
         assertTrue(canStart);
     }
 
@@ -101,17 +92,14 @@ class StatementParserCanStartUnitTest {
             "Given: an assign parser | When: the stream is 'println (' | Then: it does not claim"
                     + " the statement")
     void assignParser_whenIdentifierNotFollowedByEqual_thenCannotStart() {
-        // Given
         AssignParser parser = new AssignParser(NO_IDENTIFIER, NO_EXPRESSION);
 
-        // When
         boolean canStart =
                 parser.canStart(
                         streamOf(
                                 token(TokenType.IDENTIFIER, "println", 1),
                                 token(TokenType.LPAREN, "(", 8)));
 
-        // Then
         assertFalse(canStart);
     }
 
@@ -120,13 +108,10 @@ class StatementParserCanStartUnitTest {
             "Given: an assign parser | When: the stream only has an identifier | Then: it does not"
                     + " claim the statement")
     void assignParser_whenOnlyIdentifier_thenCannotStart() {
-        // Given
         AssignParser parser = new AssignParser(NO_IDENTIFIER, NO_EXPRESSION);
 
-        // When
         boolean canStart = parser.canStart(streamOf(token(TokenType.IDENTIFIER, "x", 1)));
 
-        // Then
         assertFalse(canStart);
     }
 
@@ -135,13 +120,10 @@ class StatementParserCanStartUnitTest {
             "Given: a conditional parser | When: the stream starts with 'if' | Then: it can start"
                     + " the statement")
     void conditionalParser_whenStreamStartsWithIf_thenCanStart() {
-        // Given
         ConditionalParser parser = new ConditionalParser(NO_EXPRESSION, NO_STATEMENT);
 
-        // When
         boolean canStart = parser.canStart(streamOf(token(TokenType.IF, "if", 1)));
 
-        // Then
         assertTrue(canStart);
     }
 
@@ -150,13 +132,10 @@ class StatementParserCanStartUnitTest {
             "Given: a conditional parser | When: the stream starts with an identifier | Then: it"
                     + " does not claim the statement")
     void conditionalParser_whenStreamDoesNotStartWithIf_thenCannotStart() {
-        // Given
         ConditionalParser parser = new ConditionalParser(NO_EXPRESSION, NO_STATEMENT);
 
-        // When
         boolean canStart = parser.canStart(streamOf(token(TokenType.IDENTIFIER, "x", 1)));
 
-        // Then
         assertFalse(canStart);
     }
 
@@ -165,13 +144,10 @@ class StatementParserCanStartUnitTest {
             "Given: a line-expression parser | When: asked with an empty stream | Then: it always"
                     + " accepts (it is the fallback)")
     void lineExpressionParser_whenAnyStream_thenAlwaysCanStart() {
-        // Given
         LineExpressionParser parser = new LineExpressionParser(NO_EXPRESSION);
 
-        // When
         boolean canStart = parser.canStart(streamOf());
 
-        // Then
         assertTrue(canStart);
     }
 
@@ -180,13 +156,10 @@ class StatementParserCanStartUnitTest {
             "Given: an empty stream | When: checking peekMatches at offset 0 | Then: returns false"
                     + " instead of failing")
     void peekMatches_whenOffsetIsOutOfRange_thenReturnsFalse() {
-        // Given
         TokenStream stream = streamOf();
 
-        // When
         boolean matches = StatementParser.peekMatches(stream, 0, token -> true);
 
-        // Then
         assertFalse(matches);
     }
 }

@@ -20,14 +20,11 @@ class TokenRangeUnitTest {
             "Given: a token with start 1:8 and end 1:13 | When: asking its range | Then: the range"
                     + " spans from start to end")
     void token_whenEndPositionKnown_thenRangeSpansStartToEnd() {
-        // Given
         Token token =
                 new Token(TokenType.NUMBER, "number", new Position(1, 8), new Position(1, 13));
 
-        // When
         SourceRange range = token.range();
 
-        // Then
         assertEquals(new Position(1, 8), range.start());
         assertEquals(new Position(1, 13), range.end());
     }
@@ -37,13 +34,10 @@ class TokenRangeUnitTest {
             "Given: a token built without end position | When: asking its range | Then: the end"
                     + " falls back to the start position")
     void token_whenEndPositionMissing_thenRangeEndFallsBackToStart() {
-        // Given
         Token token = new Token(TokenType.SEMICOLON, ";", new Position(3, 5));
 
-        // When
         SourceRange range = token.range();
 
-        // Then
         assertEquals(new Position(3, 5), range.end());
         assertEquals("from line 3, column 5 to line 3, column 5", range.toString());
     }
@@ -53,13 +47,10 @@ class TokenRangeUnitTest {
             "Given: a token without any position | When: asking line, column and range | Then:"
                     + " line and column are -1 and the range is unknown")
     void token_whenNoPositions_thenLineColumnAreMinusOneAndRangeUnknown() {
-        // Given
         Token token = new Token(TokenType.IDENTIFIER, "x", null, null);
 
-        // When
         String rangeText = token.range().toString();
 
-        // Then
         assertEquals(-1, token.line());
         assertEquals(-1, token.column());
         assertEquals("at an unknown position", rangeText);

@@ -78,70 +78,55 @@ class ExpressionEvaluatorUnitTest {
     @Test
     @DisplayName("Given: a number literal | When: evaluating | Then: returns its value")
     void evaluator_whenEvaluatingNumberLiteral_thenReturnsNumber() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result = evaluator.evaluate(num("5"), new Environment());
 
-        // Then
         assertEquals(new BigDecimal("5"), valueOf(result));
     }
 
     @Test
     @DisplayName("Given: a string literal | When: evaluating | Then: returns the text")
     void evaluator_whenEvaluatingStringLiteral_thenReturnsText() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result = evaluator.evaluate(str("hello"), new Environment());
 
-        // Then
         assertEquals("hello", valueOf(result));
     }
 
     @Test
     @DisplayName("Given: a boolean literal | When: evaluating | Then: returns the boolean")
     void evaluator_whenEvaluatingBooleanLiteral_thenReturnsBoolean() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(
                         new BooleanLiteralNode(true, SourceRange.at(1, 1)), new Environment());
 
-        // Then
         assertEquals(Boolean.TRUE, valueOf(result));
     }
 
     @Test
     @DisplayName("Given: a nil expression | When: evaluating | Then: returns null")
     void evaluator_whenEvaluatingNil_thenReturnsNull() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result = evaluator.evaluate(new NilExpressionNode(), new Environment());
 
-        // Then
         assertNull(valueOf(result));
     }
 
     @Test
     @DisplayName("Given: x declared as 10 | When: evaluating identifier x | Then: returns 10")
     void evaluator_whenEvaluatingDeclaredIdentifier_thenReturnsItsValue() {
-        // Given
         Environment env = new Environment();
         env.declare("x", new BigDecimal("10"), DataType.NUMBER, true);
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(new IdentifierNode("x", SourceRange.at(1, 1)), env);
 
-        // Then
         assertEquals(new BigDecimal("10"), valueOf(result));
     }
 
@@ -150,15 +135,12 @@ class ExpressionEvaluatorUnitTest {
             "Given: no variables | When: evaluating an unknown identifier | Then: fails with"
                     + " 'Variable error'")
     void evaluator_whenEvaluatingUndeclaredIdentifier_thenFails() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(
                         new IdentifierNode("ghost", SourceRange.at(1, 1)), new Environment());
 
-        // Then
         String error = errorOf(result);
         assertTrue(error.contains("Variable error"));
         assertTrue(error.contains("ghost"));
@@ -167,143 +149,113 @@ class ExpressionEvaluatorUnitTest {
     @Test
     @DisplayName("Given: 10 + 20 | When: evaluating | Then: returns 30")
     void evaluator_whenAddingNumbers_thenReturnsSum() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(op(OperatorType.PLUS, num("10"), num("20")), new Environment());
 
-        // Then
         assertEquals(new BigDecimal("30"), valueOf(result));
     }
 
     @Test
     @DisplayName("Given: 10 - 4 | When: evaluating | Then: returns 6")
     void evaluator_whenSubtractingNumbers_thenReturnsDifference() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(op(OperatorType.MINUS, num("10"), num("4")), new Environment());
 
-        // Then
         assertEquals(new BigDecimal("6"), valueOf(result));
     }
 
     @Test
     @DisplayName("Given: 1.5 * 2 | When: evaluating | Then: returns 3 normalized (not 3.0)")
     void evaluator_whenMultiplyingDecimals_thenReturnsNormalizedProduct() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(op(OperatorType.STAR, num("1.5"), num("2")), new Environment());
 
-        // Then
         assertEquals("3", ((BigDecimal) valueOf(result)).toPlainString());
     }
 
     @Test
     @DisplayName("Given: 10 / 3 | When: evaluating | Then: returns 3.333333333333333")
     void evaluator_whenDividingTenByThree_thenReturnsDecimal() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(op(OperatorType.SLASH, num("10"), num("3")), new Environment());
 
-        // Then
         assertEquals(new BigDecimal("3.333333333333333"), valueOf(result));
     }
 
     @Test
     @DisplayName("Given: 12 / 4 | When: evaluating | Then: returns exactly 3")
     void evaluator_whenDividingExactly_thenReturnsInteger() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(op(OperatorType.SLASH, num("12"), num("4")), new Environment());
 
-        // Then
         assertEquals("3", ((BigDecimal) valueOf(result)).toPlainString());
     }
 
     @Test
     @DisplayName("Given: 1 / 0 | When: evaluating | Then: fails with 'Division by zero'")
     void evaluator_whenDividingByZero_thenFails() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(op(OperatorType.SLASH, num("1"), num("0")), new Environment());
 
-        // Then
         assertTrue(errorOf(result).contains("Division by zero"));
     }
 
     @Test
     @DisplayName("Given: (2 + 3) * 4 as a tree | When: evaluating | Then: returns 20")
     void evaluator_whenEvaluatingNestedOperators_thenRespectsTreeShape() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
         OperatorNode tree =
                 op(OperatorType.STAR, op(OperatorType.PLUS, num("2"), num("3")), num("4"));
 
-        // When
         Result<Object> result = evaluator.evaluate(tree, new Environment());
 
-        // Then
         assertEquals(new BigDecimal("20"), valueOf(result));
     }
 
     @Test
     @DisplayName("Given: \"Result: \" + 3.0 | When: evaluating | Then: returns \"Result: 3\"")
     void evaluator_whenConcatenatingStringAndNumber_thenUsesDisplayForm() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(
                         op(OperatorType.PLUS, str("Result: "), num("3.0")), new Environment());
 
-        // Then
         assertEquals("Result: 3", valueOf(result));
     }
 
     @Test
     @DisplayName("Given: 1E+2 + \" apples\" | When: evaluating | Then: returns \"100 apples\"")
     void evaluator_whenConcatenatingNumberAndString_thenPrintsPlainNumber() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(
                         op(OperatorType.PLUS, num("1E+2"), str(" apples")), new Environment());
 
-        // Then
         assertEquals("100 apples", valueOf(result));
     }
 
     @Test
     @DisplayName("Given: \"a\" + \"b\" | When: evaluating | Then: returns \"ab\"")
     void evaluator_whenConcatenatingStrings_thenJoinsThem() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(op(OperatorType.PLUS, str("a"), str("b")), new Environment());
 
-        // Then
         assertEquals("ab", valueOf(result));
     }
 
@@ -311,14 +263,11 @@ class ExpressionEvaluatorUnitTest {
     @DisplayName(
             "Given: \"a\" - 1 | When: evaluating | Then: fails with 'Operator evaluation error'")
     void evaluator_whenSubtractingFromString_thenFails() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(op(OperatorType.MINUS, str("a"), num("1")), new Environment());
 
-        // Then
         assertTrue(errorOf(result).contains("Operator evaluation error"));
     }
 
@@ -327,15 +276,12 @@ class ExpressionEvaluatorUnitTest {
             "Given: an operator whose left operand is undeclared | When: evaluating | Then: the"
                     + " operand error is returned")
     void evaluator_whenLeftOperandFails_thenPropagatesError() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
         OperatorNode tree =
                 op(OperatorType.PLUS, new IdentifierNode("nope", SourceRange.at(1, 1)), num("1"));
 
-        // When
         Result<Object> result = evaluator.evaluate(tree, new Environment());
 
-        // Then
         assertTrue(errorOf(result).contains("nope"));
     }
 
@@ -344,15 +290,12 @@ class ExpressionEvaluatorUnitTest {
             "Given: an operator whose right operand is undeclared | When: evaluating | Then: the"
                     + " operand error is returned")
     void evaluator_whenRightOperandFails_thenPropagatesError() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
         OperatorNode tree =
                 op(OperatorType.PLUS, num("1"), new IdentifierNode("nope", SourceRange.at(1, 1)));
 
-        // When
         Result<Object> result = evaluator.evaluate(tree, new Environment());
 
-        // Then
         assertTrue(errorOf(result).contains("nope"));
     }
 
@@ -360,15 +303,12 @@ class ExpressionEvaluatorUnitTest {
     @DisplayName(
             "Given: an assignation operator node | When: evaluating | Then: returns right side")
     void evaluator_whenEvaluatingAssignationOperator_thenReturnsRightValue() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(
                         op(OperatorType.ASSIGNATION, num("1"), num("7")), new Environment());
 
-        // Then
         assertEquals(new BigDecimal("7"), valueOf(result));
     }
 
@@ -377,14 +317,11 @@ class ExpressionEvaluatorUnitTest {
             "Given: input \"41\" | When: evaluating readInput with number target | Then: returns"
                     + " the number 41")
     void evaluator_whenReadInputTargetsNumber_thenCoercesInput() {
-        // Given
         DefaultExpressionEvaluator evaluator = evaluatorReading(new SpyOutput(), "41");
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(call("readInput", str("n")), new Environment(), DataType.NUMBER);
 
-        // Then
         assertEquals(new BigDecimal("41"), valueOf(result));
     }
 
@@ -393,13 +330,10 @@ class ExpressionEvaluatorUnitTest {
             "Given: input \"41\" | When: evaluating readInput without target type | Then: returns"
                     + " the text \"41\"")
     void evaluator_whenReadInputHasNoTarget_thenReturnsString() {
-        // Given
         DefaultExpressionEvaluator evaluator = evaluatorReading(new SpyOutput(), "41");
 
-        // When
         Result<Object> result = evaluator.evaluate(call("readInput", str("n")), new Environment());
 
-        // Then
         assertEquals("41", valueOf(result));
     }
 
@@ -407,14 +341,11 @@ class ExpressionEvaluatorUnitTest {
     @DisplayName(
             "Given: a readInput call with prompt | When: evaluating | Then: the prompt is emitted")
     void evaluator_whenReadInputHasPrompt_thenEmitsPrompt() {
-        // Given
         SpyOutput output = new SpyOutput();
         DefaultExpressionEvaluator evaluator = evaluatorReading(output, "Joe");
 
-        // When
         evaluator.evaluate(call("readInput", str("Name:")), new Environment(), DataType.STRING);
 
-        // Then
         assertEquals(List.of("Name:"), output.lines());
     }
 
@@ -423,14 +354,11 @@ class ExpressionEvaluatorUnitTest {
             "Given: input \"abc\" | When: evaluating readInput with number target | Then: fails"
                     + " with 'Function execution error' and the parse problem")
     void evaluator_whenReadInputCannotBeCoerced_thenFails() {
-        // Given
         DefaultExpressionEvaluator evaluator = evaluatorReading(new SpyOutput(), "abc");
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(call("readInput", str("n")), new Environment(), DataType.NUMBER);
 
-        // Then
         String error = errorOf(result);
         assertTrue(error.contains("Function execution error"));
         assertTrue(error.contains("Cannot parse input 'abc' as number"));
@@ -441,15 +369,12 @@ class ExpressionEvaluatorUnitTest {
             "Given: env FLAG=true | When: evaluating readEnv with boolean target | Then: returns"
                     + " true")
     void evaluator_whenReadEnvTargetsBoolean_thenCoercesValue() {
-        // Given
         DefaultExpressionEvaluator evaluator = evaluatorReading(new SpyOutput());
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(
                         call("readEnv", str("FLAG")), new Environment(), DataType.BOOLEAN);
 
-        // Then
         assertEquals(Boolean.TRUE, valueOf(result));
     }
 
@@ -458,16 +383,13 @@ class ExpressionEvaluatorUnitTest {
             "Given: a readInput call whose argument is undeclared | When: evaluating | Then: the"
                     + " argument error is returned")
     void evaluator_whenCallArgumentFails_thenPropagatesError() {
-        // Given
         DefaultExpressionEvaluator evaluator = evaluatorReading(new SpyOutput(), "x");
 
-        // When
         Result<Object> result =
                 evaluator.evaluate(
                         call("readInput", new IdentifierNode("missing", SourceRange.at(1, 1))),
                         new Environment());
 
-        // Then
         assertTrue(errorOf(result).contains("missing"));
     }
 
@@ -476,13 +398,10 @@ class ExpressionEvaluatorUnitTest {
             "Given: an evaluator without function registry | When: evaluating a call | Then: fails"
                     + " with 'Unsupported function call'")
     void evaluator_whenNoRegistry_thenCallIsUnsupported() {
-        // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
-        // When
         Result<Object> result = evaluator.evaluate(call("readInput"), new Environment());
 
-        // Then
         assertTrue(errorOf(result).contains("Unsupported function call: readInput"));
     }
 
@@ -491,13 +410,10 @@ class ExpressionEvaluatorUnitTest {
             "Given: a registry without 'foo' | When: evaluating foo() | Then: fails with"
                     + " 'Unsupported function call'")
     void evaluator_whenFunctionIsUnknown_thenFails() {
-        // Given
         DefaultExpressionEvaluator evaluator = evaluatorReading(new SpyOutput());
 
-        // When
         Result<Object> result = evaluator.evaluate(call("foo"), new Environment());
 
-        // Then
         assertTrue(errorOf(result).contains("Unsupported function call: foo"));
     }
 
@@ -506,13 +422,10 @@ class ExpressionEvaluatorUnitTest {
             "Given: println used as an expression | When: evaluating | Then: fails because it"
                     + " returns no value")
     void evaluator_whenPrintlnUsedAsExpression_thenFails() {
-        // Given
         DefaultExpressionEvaluator evaluator = evaluatorReading(new SpyOutput());
 
-        // When
         Result<Object> result = evaluator.evaluate(call("println", str("x")), new Environment());
 
-        // Then
         assertTrue(errorOf(result).contains("Unsupported function call: println"));
     }
 }

@@ -34,13 +34,10 @@ class FakeCharReaderUnitTest {
                     + " returns expected char")
     void fakeCharReader_whenInvokingDefaultUnread_thenSubsequentReadReturnsExpectedChar()
             throws Exception {
-        // Given: FakeCharReader returning 42
         FakeCharReader fakeReader = new FakeCharReader(42);
 
-        // When: invoking unread default implementation
         fakeReader.unread('a');
 
-        // Then: readNextChar returns the constant value
         assertEquals(42, fakeReader.readNextChar());
     }
 }

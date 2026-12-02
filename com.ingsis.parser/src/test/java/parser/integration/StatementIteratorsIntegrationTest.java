@@ -42,14 +42,11 @@ class StatementIteratorsIntegrationTest {
             "Given: a three-statement program | When: running the 1.0 pipeline | Then: the action"
                     + " receives declaration, assignment and call in order")
     void pipeline_whenProgramIsValid_thenActionReceivesEveryStatementInOrder() {
-        // Given
         String source = "let x: number = 1;\nx = x + 1;\nprintln(x);";
         SpyStatementAction spy = new SpyStatementAction();
 
-        // When
         Result<SemanticEnvironment> result = run(Version.V_1_0, source, spy);
 
-        // Then
         assertTrue(result.isCorrect());
         assertEquals(3, spy.statements().size());
         assertInstanceOf(DeclarationKeywordNode.class, spy.statements().get(0));
@@ -62,13 +59,10 @@ class StatementIteratorsIntegrationTest {
             "Given: a declaration | When: running the pipeline | Then: the final environment"
                     + " contains the variable with its declared type")
     void pipeline_whenDeclarationSucceeds_thenFinalEnvironmentHasVariable() {
-        // Given
         String source = "let name: string = \"Ada\";";
 
-        // When
         Result<SemanticEnvironment> result = run(Version.V_1_0, source, StatementAction.NONE);
 
-        // Then
         SemanticEnvironment env = ((CorrectResult<SemanticEnvironment>) result).value();
         assertEquals(DataType.STRING, env.lookup("name").orElseThrow().type());
     }
@@ -78,14 +72,11 @@ class StatementIteratorsIntegrationTest {
             "Given: a declaration followed by a statement | When: the action runs | Then: the"
                     + " second statement sees the variable declared by the first")
     void pipeline_whenSeveralStatements_thenEnvironmentIsThreadedToTheAction() {
-        // Given
         String source = "let a: number = 1;\nprintln(a);";
         SpyStatementAction spy = new SpyStatementAction();
 
-        // When
         run(Version.V_1_0, source, spy);
 
-        // Then
         assertTrue(spy.environments().get(1).lookup("a").isPresent());
     }
 
@@ -94,13 +85,10 @@ class StatementIteratorsIntegrationTest {
             "Given: 'let x: number;' then 'x = \"hola\";' | When: running | Then: semantic error on"
                     + " the second statement with its full range")
     void pipeline_whenAssigningStringToNumberVariable_thenSemanticErrorWithRange() {
-        // Given
         String source = "let x: number;\nx = \"hola\";";
 
-        // When
         String error = errorOf(run(Version.V_1_0, source, StatementAction.NONE));
 
-        // Then
         assertTrue(error.startsWith("Semantic error: "));
         assertTrue(error.contains("'x'"));
         assertTrue(error.contains("[from line 2, column 1 to line 2, column 11]"));
@@ -111,13 +99,10 @@ class StatementIteratorsIntegrationTest {
             "Given: a statement missing its ';' before another statement | When: running | Then:"
                     + " syntactic error naming the unexpected token and the statement start")
     void pipeline_whenSemicolonMissing_thenSyntacticErrorWithTokenAndStart() {
-        // Given
         String source = "let a: number = 1;\nprintln(a)\nprintln(2);";
 
-        // When
         String error = errorOf(run(Version.V_1_0, source, StatementAction.NONE));
 
-        // Then
         assertTrue(error.startsWith("Syntactic error: Unexpected token 'println'"));
         assertTrue(error.contains("from line 3, column 1 to line 3, column 7"));
         assertTrue(error.endsWith("[in statement starting at line 2, column 1]"));
@@ -128,13 +113,10 @@ class StatementIteratorsIntegrationTest {
             "Given: a source that ends in the middle of a statement | When: running | Then:"
                     + " syntactic error 'Unexpected end of file'")
     void pipeline_whenSourceEndsMidStatement_thenUnexpectedEndOfFile() {
-        // Given
         String source = "let a: number = 1";
 
-        // When
         String error = errorOf(run(Version.V_1_0, source, StatementAction.NONE));
 
-        // Then
         assertTrue(error.startsWith("Syntactic error: Unexpected end of file"));
     }
 
@@ -143,13 +125,10 @@ class StatementIteratorsIntegrationTest {
             "Given: an unknown char inside a statement | When: running | Then: the error keeps"
                     + " the lexical message with char and position")
     void pipeline_whenUnknownCharInsideStatement_thenReportsLexicalErrorDetails() {
-        // Given
         String source = "let x: number = 5 @;";
 
-        // When
         String error = errorOf(run(Version.V_1_0, source, StatementAction.NONE));
 
-        // Then
         assertTrue(error.contains("Lexical error: unrecognized character '@'"));
         assertTrue(error.contains("line 1, column 19"));
     }
@@ -159,13 +138,10 @@ class StatementIteratorsIntegrationTest {
             "Given: an empty source | When: running | Then: succeeds and the action is never"
                     + " called")
     void pipeline_whenSourceIsEmpty_thenSucceedsWithoutStatements() {
-        // Given
         SpyStatementAction spy = new SpyStatementAction();
 
-        // When
         Result<SemanticEnvironment> result = run(Version.V_1_1, "   \n  ", spy);
 
-        // Then
         assertTrue(result.isCorrect());
         assertTrue(spy.statements().isEmpty());
     }
