@@ -35,7 +35,6 @@ class ExpressionParserIntegrationTest {
                     + " before '+'")
     void
             expressionParser_whenParsingBinaryExpressionWithPrecedence_thenBuildsOperatorTreeRespectingPrecedence() {
-        // Given: tokens for "let x: number = 5 + 3 * 2;"
         Position pos = new Position(1, 1);
         List<Token> tokens =
                 List.of(
@@ -54,10 +53,8 @@ class ExpressionParserIntegrationTest {
         TokenStreamAdapter tokenStream = new TokenStreamAdapter(tokens, 0);
         SyntacticParser parser = new SyntacticParser(Version.V_1_0);
 
-        // When: parsing token stream into ProgramNode
         Result<IterationStep<ProgramNode>> result = parser.parse(tokenStream);
 
-        // Then: parsing succeeds and creates correct AST respecting precedence
         assertTrue(result.isCorrect(), "Parsing expression with operators should succeed");
         ProgramNode programNode =
                 ((CorrectResult<IterationStep<ProgramNode>>) result).value().value();

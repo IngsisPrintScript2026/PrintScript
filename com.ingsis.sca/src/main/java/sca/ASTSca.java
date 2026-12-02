@@ -110,7 +110,6 @@ public class ASTSca implements Sca {
             case WhileKeywordNode whileNode ->
                     runHandler(WhileKeywordNode.class, whileNode, context);
             case CallFunctionNode call -> runHandler(CallFunctionNode.class, call, context);
-                // Ninguna regla del SCA aplica a una expresión suelta como sentencia.
             case ExpressionNode expression -> Collections.emptyList();
         };
     }

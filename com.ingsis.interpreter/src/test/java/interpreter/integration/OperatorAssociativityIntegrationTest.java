@@ -36,15 +36,12 @@ class OperatorAssociativityIntegrationTest {
                     + " Then: they group from the left, as in TypeScript")
     void interpreter_whenChainingSamePrecedence_thenGroupsFromTheLeft(
             String expression, String expected) {
-        // Given
         List<String> output = new ArrayList<>();
         PrintScriptRunner runner = new PrintScriptRunner(Version.V_1_0, prompt -> "", name -> null);
 
-        // When
         Result<SemanticEnvironment> result =
                 runner.run("println(" + expression + ");", output::add);
 
-        // Then
         assertTrue(result.isCorrect(), result.toString());
         assertEquals(List.of(expected), output);
     }

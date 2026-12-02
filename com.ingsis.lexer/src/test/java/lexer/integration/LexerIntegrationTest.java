@@ -29,7 +29,6 @@ class LexerIntegrationTest {
             "Given: Lexer | When: tokenizing full PrintScript program from PDF | Then: accurately"
                     + " extracts all 30 tokens in sequence")
     void lexer_whenTokenizingPrintScriptProgram_thenAccuratelyExtractsAllTokensInSequence() {
-        // Given: multi-line PrintScript source snippet
         String code =
                 """
                 let a: number = 12;
@@ -42,7 +41,6 @@ class LexerIntegrationTest {
         CharStream charStream = new CharStream(reader);
         SafeIterator<Token> lexer = new Lexer(charStream);
 
-        // When: collecting all tokens until EOF
         List<Token> tokens = new ArrayList<>();
         SafeIterator<Token> currLexer = lexer;
 
@@ -58,10 +56,8 @@ class LexerIntegrationTest {
             }
         }
 
-        // Then: 30 tokens are emitted with expected token types and values
         assertEquals(30, tokens.size());
 
-        // Line 1: let a: number = 12;
         assertEquals(TokenType.LET, tokens.get(0).type());
         assertEquals("let", tokens.get(0).value());
         assertEquals(TokenType.IDENTIFIER, tokens.get(1).type());
@@ -76,11 +72,9 @@ class LexerIntegrationTest {
         assertEquals("12", tokens.get(5).value());
         assertEquals(TokenType.SEMICOLON, tokens.get(6).type());
 
-        // Line 3: let c: number = a / b;
         assertEquals(TokenType.SLASH, tokens.get(20).type());
         assertEquals("/", tokens.get(20).value());
 
-        // Line 4: println("Result: " + c);
         assertEquals(TokenType.PRINTLN, tokens.get(23).type());
         assertEquals("println", tokens.get(23).value());
         assertEquals(TokenType.LPAREN, tokens.get(24).type());

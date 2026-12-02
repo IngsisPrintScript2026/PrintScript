@@ -69,7 +69,6 @@ public class ExecuteService implements engine.Engine {
             ExecutionContext ctx, SemanticEnvironment semanticEnv, Environment runtimeEnv) {
         try {
             SemanticEnvironment[] last = new SemanticEnvironment[] {semanticEnv};
-            // Interpreter(Semantic(Syntactic(Lexer(CharStream))))
             Result<Void> result =
                     buildInterpreter(ctx)
                             .interpret(

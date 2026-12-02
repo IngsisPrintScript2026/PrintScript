@@ -33,15 +33,12 @@ class LexicalErrorIntegrationTest {
                     + " fails as a lexical error with the character position")
     void pipeline_whenSourceHasUnknownChar_thenReportsLexicalError(
             String where, String source, String position) {
-        // Given
         Pipeline pipeline = new Pipeline(Version.V_1_0);
 
-        // When
         Result<SemanticEnvironment> result =
                 pipeline.run(
                         Sources.tokens(source), new SemanticEnvironment(), StatementAction.NONE);
 
-        // Then
         assertFalse(result.isCorrect(), where + " should fail");
         String error = ((IncorrectResult<SemanticEnvironment>) result).error();
         assertTrue(error.startsWith("Lexical error"), error);

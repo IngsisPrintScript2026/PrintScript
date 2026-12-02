@@ -48,8 +48,6 @@ public final class NodeFactory {
         return new AssignNode(id, expr, SourceRange.covering(id.range(), semicolon.range()));
     }
 
-    // Una expresión usada como sentencia ("println(x);") cubre también su ';', igual que una
-    // declaración o una asignación: así los errores semánticos y de runtime marcan la sentencia.
     public static ExpressionNode createExpressionStatement(ExpressionNode expr, Token semicolon) {
         SourceRange range = SourceRange.covering(expr.range(), semicolon.range());
         return switch (expr) {

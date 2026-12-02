@@ -21,11 +21,9 @@ class StreamCharReaderUnitTest {
                     + " are returned accurately")
     void streamCharReader_whenReadingAndUnreadingChars_thenReturnsExpectedCharacters()
             throws Exception {
-        // Given: StreamCharReader initialized with StringReader "ab"
         StringReader stringReader = new StringReader("ab");
         StreamCharReader charReader = new StreamCharReader(stringReader);
 
-        // When: reading 'a', unreading 'a', then reading again
         int firstRead = charReader.readNextChar();
         charReader.unread('a');
         int secondRead = charReader.readNextChar();
@@ -33,7 +31,6 @@ class StreamCharReaderUnitTest {
         int eofRead = charReader.readNextChar();
         charReader.unread(-1);
 
-        // Then: verify character sequences and EOF
         assertEquals('a', firstRead);
         assertEquals('a', secondRead);
         assertEquals('b', thirdRead);
@@ -47,11 +44,9 @@ class StreamCharReaderUnitTest {
             "Given: StreamCharReader | When: wrapping BufferedReader and PushbackReader | Then:"
                     + " reads chars correctly")
     void streamCharReader_whenWrappingDifferentReaders_thenReadsCharsCorrectly() throws Exception {
-        // Given: BufferedReader and PushbackReader sources
         BufferedReader br = new BufferedReader(new StringReader("x"));
         PushbackReader pr = new PushbackReader(new StringReader("y"));
 
-        // When: reading from StreamCharReader wrapping both
         int charFromBr;
         try (StreamCharReader r2 = new StreamCharReader(br)) {
             charFromBr = r2.readNextChar();
@@ -62,7 +57,6 @@ class StreamCharReaderUnitTest {
             charFromPr = r3.readNextChar();
         }
 
-        // Then: both characters match expected inputs
         assertEquals('x', charFromBr);
         assertEquals('y', charFromPr);
     }

@@ -33,14 +33,12 @@ class ExpressionTypeInferenceUnitTest {
             "Given: ExpressionTypeInference | When: inferring literals, operators, and functions |"
                     + " Then: resolves correct DataType or fails appropriately")
     void typeInference_whenInferringExpressions_thenResolvesExpectedDataTypes() {
-        // Given: ExpressionTypeInference and SemanticEnvironment with typed variables
         ExpressionTypeInference inferencer = new ExpressionTypeInference();
         SemanticEnvironment env = new SemanticEnvironment();
         env = env.define("numVar", DataType.NUMBER, true, true);
         env = env.define("strVar", DataType.STRING, true, true);
         env = env.define("boolVar", DataType.BOOLEAN, true, true);
 
-        // When & Then: inferring literal types
         assertEquals(
                 DataType.NUMBER,
                 ((CorrectResult<DataType>)
@@ -62,7 +60,6 @@ class ExpressionTypeInferenceUnitTest {
                         .value());
         assertFalse(inferencer.inferType(new NilExpressionNode(), env).isCorrect());
 
-        // When & Then: inferring identifier types
         assertEquals(
                 DataType.NUMBER,
                 ((CorrectResult<DataType>)
@@ -74,7 +71,6 @@ class ExpressionTypeInferenceUnitTest {
                         .inferType(new IdentifierNode("unknown", SourceRange.at(1, 1)), env)
                         .isCorrect());
 
-        // When & Then: PLUS operator with string concatenation and numeric addition
         OperatorNode strPlusNum =
                 new OperatorNode(
                         OperatorType.PLUS,
@@ -95,7 +91,6 @@ class ExpressionTypeInferenceUnitTest {
                 DataType.NUMBER,
                 ((CorrectResult<DataType>) inferencer.inferType(numPlusNum, env)).value());
 
-        // Incompatible operands
         OperatorNode badPlus =
                 new OperatorNode(
                         OperatorType.PLUS,
@@ -104,7 +99,6 @@ class ExpressionTypeInferenceUnitTest {
                         SourceRange.at(1, 1));
         assertFalse(inferencer.inferType(badPlus, env).isCorrect());
 
-        // Numeric minus
         OperatorNode minus =
                 new OperatorNode(
                         OperatorType.MINUS,
@@ -123,7 +117,6 @@ class ExpressionTypeInferenceUnitTest {
                         SourceRange.at(1, 1));
         assertFalse(inferencer.inferType(badMinus, env).isCorrect());
 
-        // Function calls
         CallFunctionNode readInput =
                 new CallFunctionNode(
                         new IdentifierNode("readInput", SourceRange.at(1, 1)),

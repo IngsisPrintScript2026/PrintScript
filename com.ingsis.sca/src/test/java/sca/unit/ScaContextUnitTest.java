@@ -20,11 +20,8 @@ class ScaContextUnitTest {
             "Given: no configuration | When: creating the default ScaContext | Then: no naming"
                     + " convention is enforced")
     void scaContext_whenCreatedWithDefaults_thenHasNoIdentifierFormat() {
-        // Given
-        // When
         ScaContext context = new ScaContext();
 
-        // Then
         assertNull(context.identifierFormat());
     }
 
@@ -33,11 +30,8 @@ class ScaContextUnitTest {
             "Given: no configuration | When: creating the default ScaContext | Then: the println"
                     + " and readInput argument rules are disabled")
     void scaContext_whenCreatedWithDefaults_thenArgumentRulesAreDisabled() {
-        // Given
-        // When
         ScaContext context = new ScaContext();
 
-        // Then
         assertFalse(context.mandatoryLiteralOrIdentifierInPrintln());
         assertFalse(context.mandatoryLiteralOrIdentifierInReadInput());
     }
@@ -47,13 +41,10 @@ class ScaContextUnitTest {
             "Given: explicit rule values | When: creating the ScaContext | Then: exposes exactly"
                     + " those values")
     void scaContext_whenCreatedWithExplicitRules_thenExposesThem() {
-        // Given
         String format = "snake case";
 
-        // When
         ScaContext context = new ScaContext(format, true, true);
 
-        // Then
         assertEquals("snake case", context.identifierFormat());
         assertTrue(context.mandatoryLiteralOrIdentifierInPrintln());
         assertTrue(context.mandatoryLiteralOrIdentifierInReadInput());

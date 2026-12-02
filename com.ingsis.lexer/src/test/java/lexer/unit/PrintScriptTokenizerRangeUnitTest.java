@@ -51,13 +51,10 @@ class PrintScriptTokenizerRangeUnitTest {
             "Given: lexeme 'number' starting at 1:8 | When: tokenizing | Then: the token ends at"
                     + " 1:13 (last char, inclusive)")
     void tokenizer_whenLexemeIsKeyword_thenTokenEndsAtLastChar() {
-        // Given
         PrintScriptTokenizer tokenizer = new PrintScriptTokenizer();
 
-        // When
         Token token = completeToken(tokenizer.tokenize(lexemeAt("number", 1, 8)));
 
-        // Then
         assertEquals(TokenType.NUMBER, token.type());
         assertEquals(new Position(1, 8), token.startPosition());
         assertEquals(new Position(1, 13), token.endPosition());
@@ -68,13 +65,10 @@ class PrintScriptTokenizerRangeUnitTest {
             "Given: single-char lexeme ';' at 2:4 | When: tokenizing | Then: start and end are the"
                     + " same position")
     void tokenizer_whenLexemeIsSingleChar_thenStartEqualsEnd() {
-        // Given
         PrintScriptTokenizer tokenizer = new PrintScriptTokenizer();
 
-        // When
         Token token = completeToken(tokenizer.tokenize(lexemeAt(";", 2, 4)));
 
-        // Then
         assertEquals(token.startPosition(), token.endPosition());
     }
 
@@ -83,13 +77,10 @@ class PrintScriptTokenizerRangeUnitTest {
             "Given: an empty builder | When: tokenizing | Then: returns Invalid since there is"
                     + " nothing to match")
     void tokenizer_whenBuilderIsEmpty_thenReturnsInvalid() {
-        // Given
         PrintScriptTokenizer tokenizer = new PrintScriptTokenizer();
 
-        // When
         TokenizeResult result = tokenizer.tokenize(new MetaCharStringBuilder());
 
-        // Then
         assertInstanceOf(TokenizeResult.Invalid.class, result);
     }
 
@@ -98,13 +89,10 @@ class PrintScriptTokenizerRangeUnitTest {
             "Given: an unfinished double-quoted string '\"hol' | When: tokenizing | Then: returns"
                     + " Prefix (keep reading)")
     void tokenizer_whenDoubleQuotedStringIsUnfinished_thenReturnsPrefix() {
-        // Given
         PrintScriptTokenizer tokenizer = new PrintScriptTokenizer();
 
-        // When
         TokenizeResult result = tokenizer.tokenize(lexemeAt("\"hol", 1, 1));
 
-        // Then
         assertInstanceOf(TokenizeResult.Prefix.class, result);
     }
 
@@ -113,13 +101,10 @@ class PrintScriptTokenizerRangeUnitTest {
             "Given: a lone single quote | When: tokenizing | Then: returns Prefix (a string is"
                     + " starting)")
     void tokenizer_whenOnlyOpeningSingleQuote_thenReturnsPrefix() {
-        // Given
         PrintScriptTokenizer tokenizer = new PrintScriptTokenizer();
 
-        // When
         TokenizeResult result = tokenizer.tokenize(lexemeAt("'", 1, 1));
 
-        // Then
         assertInstanceOf(TokenizeResult.Prefix.class, result);
     }
 
@@ -128,13 +113,10 @@ class PrintScriptTokenizerRangeUnitTest {
             "Given: a string whose last quote is escaped | When: tokenizing | Then: returns Prefix"
                     + " (the string is not closed yet)")
     void tokenizer_whenClosingQuoteIsEscaped_thenReturnsPrefix() {
-        // Given
         PrintScriptTokenizer tokenizer = new PrintScriptTokenizer();
 
-        // When
         TokenizeResult result = tokenizer.tokenize(lexemeAt("\"a\\\"", 1, 1));
 
-        // Then
         assertInstanceOf(TokenizeResult.Prefix.class, result);
     }
 
@@ -143,13 +125,10 @@ class PrintScriptTokenizerRangeUnitTest {
             "Given: a single-quoted string 'hi' at 1:5 | When: tokenizing | Then: returns a string"
                     + " literal ending at the closing quote")
     void tokenizer_whenSingleQuotedStringIsClosed_thenReturnsStringLiteral() {
-        // Given
         PrintScriptTokenizer tokenizer = new PrintScriptTokenizer();
 
-        // When
         Token token = completeToken(tokenizer.tokenize(lexemeAt("'hi'", 1, 5)));
 
-        // Then
         assertEquals(TokenType.STRING_LITERAL, token.type());
         assertEquals(new Position(1, 8), token.endPosition());
     }
@@ -159,13 +138,10 @@ class PrintScriptTokenizerRangeUnitTest {
             "Given: a number followed by a dot '12.' | When: tokenizing | Then: returns Prefix"
                     + " (decimal number in progress)")
     void tokenizer_whenNumberEndsWithDot_thenReturnsPrefix() {
-        // Given
         PrintScriptTokenizer tokenizer = new PrintScriptTokenizer();
 
-        // When
         TokenizeResult result = tokenizer.tokenize(lexemeAt("12.", 1, 1));
 
-        // Then
         assertInstanceOf(TokenizeResult.Prefix.class, result);
     }
 
@@ -174,14 +150,11 @@ class PrintScriptTokenizerRangeUnitTest {
             "Given: a matcher that rejects with a reason | When: tokenizing a non-prefix lexeme |"
                     + " Then: returns Invalid carrying the matcher's reason")
     void tokenizer_whenMatcherRejects_thenInvalidCarriesReason() {
-        // Given
         PrintScriptTokenizer tokenizer =
                 new PrintScriptTokenizer(new StubTokenTypeMatcher(Result.failure("nope")));
 
-        // When
         TokenizeResult result = tokenizer.tokenize(lexemeAt("#", 1, 1));
 
-        // Then
         assertEquals("nope", assertInstanceOf(TokenizeResult.Invalid.class, result).reason());
     }
 
@@ -190,15 +163,12 @@ class PrintScriptTokenizerRangeUnitTest {
             "Given: a matcher that accepts as IDENTIFIER | When: tokenizing | Then: the token"
                     + " keeps the lexeme text and type from the matcher")
     void tokenizer_whenMatcherAccepts_thenTokenUsesMatcherType() {
-        // Given
         PrintScriptTokenizer tokenizer =
                 new PrintScriptTokenizer(
                         new StubTokenTypeMatcher(Result.success(TokenType.IDENTIFIER)));
 
-        // When
         Token token = completeToken(tokenizer.tokenize(lexemeAt("abc", 3, 1)));
 
-        // Then
         assertEquals(TokenType.IDENTIFIER, token.type());
         assertEquals("abc", token.value());
         assertEquals(new Position(3, 3), token.endPosition());

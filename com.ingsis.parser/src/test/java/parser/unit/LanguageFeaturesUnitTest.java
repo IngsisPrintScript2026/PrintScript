@@ -34,10 +34,8 @@ class LanguageFeaturesUnitTest {
             "Given: PrintScript 1.0 | When: asking its features | Then: only let, string, number"
                     + " and println are available")
     void forVersion_whenV10_thenOnlyBasicLanguage() {
-        // When
         LanguageFeatures v10 = LanguageFeatures.forVersion(Version.V_1_0);
 
-        // Then
         assertEquals(Version.V_1_0, v10.version());
         assertEquals(Set.of("println"), v10.builtInFunctions());
         assertFalse(v10.supports(Feature.IF_STATEMENT));
@@ -53,10 +51,8 @@ class LanguageFeaturesUnitTest {
             "Given: PrintScript 1.1 | When: asking its features | Then: const, boolean, if and the"
                     + " read functions are added")
     void forVersion_whenV11_thenAddsConstBooleanIfAndReadFunctions() {
-        // When
         LanguageFeatures v11 = LanguageFeatures.forVersion(Version.V_1_1);
 
-        // Then
         assertEquals(Version.V_1_1, v11.version());
         assertEquals(Set.of("println", "readInput", "readEnv"), v11.builtInFunctions());
         assertTrue(v11.supports(Feature.IF_STATEMENT));
@@ -70,10 +66,8 @@ class LanguageFeaturesUnitTest {
             "Given: no version | When: asking its features | Then: throws"
                     + " IllegalArgumentException")
     void forVersion_whenNull_thenThrows() {
-        // When
         Executable lookup = () -> LanguageFeatures.forVersion(null);
 
-        // Then
         assertThrows(IllegalArgumentException.class, lookup);
     }
 
@@ -82,13 +76,10 @@ class LanguageFeaturesUnitTest {
             "Given: PrintScript 1.0 features | When: extending them with if | Then: the new"
                     + " features keep the rest and the original is unchanged")
     void extendedWith_whenAddingFeature_thenKeepsRestAndLeavesOriginalUntouched() {
-        // Given
         LanguageFeatures v10 = LanguageFeatures.forVersion(Version.V_1_0);
 
-        // When
         LanguageFeatures extended = v10.extendedWith(Version.V_1_1, Feature.IF_STATEMENT);
 
-        // Then
         assertEquals(Version.V_1_1, extended.version());
         assertTrue(extended.supports(Feature.IF_STATEMENT));
         assertFalse(extended.supports(Feature.BOOLEAN_LITERAL));

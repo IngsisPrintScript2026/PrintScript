@@ -56,7 +56,6 @@ class SyntacticParserIntegrationTest {
             "Given: SyntacticParser | When: parsing let declaration | Then: emits ProgramNode with"
                     + " DeclarationKeywordNode")
     void syntacticParser_whenParsingLetDeclaration_thenEmitsProgramNodeWithDeclaration() {
-        // Given: tokens for "let x: number = 42;"
         List<Token> tokens =
                 List.of(
                         new Token(TokenType.LET, "let", pos, pos),
@@ -70,10 +69,8 @@ class SyntacticParserIntegrationTest {
         TokenStreamAdapter tokenStream = new TokenStreamAdapter(tokens, 0);
         SyntacticParser parser = new SyntacticParser(Version.V_1_0);
 
-        // When: parsing token stream
         Result<IterationStep<ProgramNode>> result = parser.parse(tokenStream);
 
-        // Then: program has 1 declaration statement with identifier "x" and value 42
         assertTrue(result.isCorrect());
         ProgramNode programNode =
                 ((CorrectResult<IterationStep<ProgramNode>>) result).value().value();
@@ -91,7 +88,6 @@ class SyntacticParserIntegrationTest {
             "Given: SyntacticParser | When: parsing direct program AST | Then: emits ProgramNode"
                     + " directly")
     void syntacticParser_whenParsingDirectProgramAST_thenEmitsProgramNode() {
-        // Given: tokens for "let x: number = 42;"
         List<Token> tokens =
                 List.of(
                         new Token(TokenType.LET, "let", pos, pos),
@@ -105,10 +101,8 @@ class SyntacticParserIntegrationTest {
         TokenStreamAdapter tokenStream = new TokenStreamAdapter(tokens, 0);
         SyntacticParser parser = new SyntacticParser(Version.V_1_0);
 
-        // When: parsing program directly
         Result<ProgramNode> result = parser.parseProgram(tokenStream);
 
-        // Then: returns ProgramNode directly
         assertTrue(result.isCorrect());
         ProgramNode programNode = ((CorrectResult<ProgramNode>) result).value();
         assertEquals(1, programNode.statements().size());
@@ -119,7 +113,6 @@ class SyntacticParserIntegrationTest {
             "Given: AssignParser | When: parsing valid assignment and invalid assignment | Then:"
                     + " emits AssignNode or fails")
     void assignParser_whenParsingAssignment_thenEmitsAssignNodeOrFails() {
-        // Given: AssignParser and tokens for "x = 10;"
         AssignParser assignParser =
                 new AssignParser(new IdentifierParser(), asExprParser(new NumberLiteralParser()));
 
@@ -131,15 +124,12 @@ class SyntacticParserIntegrationTest {
                         new Token(TokenType.SEMICOLON, ";", pos, pos));
         TokenStreamAdapter stream = new TokenStreamAdapter(tokens, 0);
 
-        // When: parsing valid assignment
         Result<IterationStep<AssignNode>> result = assignParser.parse(stream);
 
-        // Then: emits AssignNode with name "x"
         assertTrue(result.isCorrect());
         AssignNode node = ((CorrectResult<IterationStep<AssignNode>>) result).value().value();
         assertEquals("x", node.identifierNode().name());
 
-        // When & Then: invalid assignment without equal fails
         List<Token> badTokens =
                 List.of(
                         new Token(TokenType.IDENTIFIER, "x", pos, pos),
@@ -152,7 +142,6 @@ class SyntacticParserIntegrationTest {
             "Given: FunctionParser | When: parsing println call | Then: emits CallFunctionNode or"
                     + " fails on syntax error")
     void functionParser_whenParsingPrintlnCall_thenEmitsCallFunctionNodeOrFails() {
-        // Given: FunctionParser and tokens for println("hello");
         FunctionParser functionParser =
                 new FunctionParser(new IdentifierParser(), asExprParser(new StringLiteralParser()));
 
@@ -165,16 +154,13 @@ class SyntacticParserIntegrationTest {
                         new Token(TokenType.SEMICOLON, ";", pos, pos));
         TokenStreamAdapter stream = new TokenStreamAdapter(tokens, 0);
 
-        // When: parsing valid function call
         Result<IterationStep<CallFunctionNode>> result = functionParser.parse(stream);
 
-        // Then: emits CallFunctionNode with name "println"
         assertTrue(result.isCorrect());
         CallFunctionNode node =
                 ((CorrectResult<IterationStep<CallFunctionNode>>) result).value().value();
         assertEquals("println", node.identifierNode().name());
 
-        // When & Then: missing right parenthesis fails
         List<Token> badTokens =
                 List.of(
                         new Token(TokenType.PRINTLN, "println", pos, pos),
@@ -189,14 +175,11 @@ class SyntacticParserIntegrationTest {
             "Given: SyntacticParser error handling | When: stream is null, empty, or contains"
                     + " invalid syntax | Then: fails with syntactic error")
     void syntacticParser_whenStreamIsInvalidOrEmpty_thenFailsGracefully() {
-        // Given: SyntacticParser
         SyntacticParser parser = new SyntacticParser(Version.V_1_0);
 
-        // When & Then: null and empty stream fail
         assertFalse(parser.parseStatement(null).isCorrect());
         assertFalse(parser.parseStatement(new TokenStreamAdapter(List.of(), 0)).isCorrect());
 
-        // When & Then: invalid consecutive semicolons fail
         List<Token> invalidTokens =
                 List.of(
                         new Token(TokenType.SEMICOLON, ";", pos, pos),

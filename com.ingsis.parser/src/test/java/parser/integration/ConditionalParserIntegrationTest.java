@@ -49,13 +49,11 @@ class ConditionalParserIntegrationTest {
                     + " creates IfKeywordNode with matching bodies")
     void
             conditionalParser_whenParsingIfWithAndWithoutElse_thenCreatesIfKeywordNodeWithMatchingBodies() {
-        // Given: ConditionalParser configured for V1.1
         Parser<StatementNode> stmtParser = ParserFactory.createParser(Version.V_1_1);
         Parser<ExpressionNode> boolParser = asExprParser(new BooleanLiteralParser());
         ConditionalParser parserWithElse = new ConditionalParser(boolParser, stmtParser);
         ConditionalParser parserWithoutElse = new ConditionalParser(boolParser, stmtParser);
 
-        // Tokens for: if (true) { println("yes"); } else { println("no"); }
         List<Token> tokensWithElse =
                 List.of(
                         new Token(TokenType.IF, "if", pos, pos),
@@ -78,18 +76,15 @@ class ConditionalParserIntegrationTest {
                         new Token(TokenType.SEMICOLON, ";", pos, pos),
                         new Token(TokenType.RBRACE, "}", pos, pos));
 
-        // When: parsing if statement with else
         Result<IterationStep<IfKeywordNode>> resWithElse =
                 parserWithElse.parse(new TokenStreamAdapter(tokensWithElse, 0));
 
-        // Then: both thenBody and elseBody have 1 statement
         assertTrue(resWithElse.isCorrect());
         IfKeywordNode node =
                 ((CorrectResult<IterationStep<IfKeywordNode>>) resWithElse).value().value();
         assertEquals(1, node.thenBody().size());
         assertEquals(1, node.elseBody().size());
 
-        // Tokens for: if (true) { println("yes"); }
         List<Token> tokensWithoutElse =
                 List.of(
                         new Token(TokenType.IF, "if", pos, pos),
@@ -104,14 +99,11 @@ class ConditionalParserIntegrationTest {
                         new Token(TokenType.SEMICOLON, ";", pos, pos),
                         new Token(TokenType.RBRACE, "}", pos, pos));
 
-        // When: parsing if statement without else
         Result<IterationStep<IfKeywordNode>> resWithoutElse =
                 parserWithoutElse.parse(new TokenStreamAdapter(tokensWithoutElse, 0));
 
-        // Then: succeeds with thenBody and empty elseBody
         assertTrue(resWithoutElse.isCorrect());
 
-        // When & Then: parserWithElse also parses statement when else is absent
         Result<IterationStep<IfKeywordNode>> resWithElseAbsent =
                 parserWithElse.parse(new TokenStreamAdapter(tokensWithoutElse, 0));
         assertTrue(resWithElseAbsent.isCorrect());

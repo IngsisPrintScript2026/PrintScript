@@ -59,11 +59,10 @@ final class StatementPipeline {
                 onChecked);
     }
 
-    // Consumidor para SCA y validación; el Interpreter tiene el suyo (ejecuta cada nodo).
     static Result<Void> forEach(
             SafeIterator<StatementNode> statements, Function<StatementNode, Result<Void>> action) {
         SafeIterator<StatementNode> current = statements;
-        statements = null; // no retener la cabeza: lo ya procesado queda libre para el GC
+        statements = null;
         while (true) {
             Result<IterationStep<StatementNode>> pulled = current.next();
             if (pulled instanceof IncorrectResult<IterationStep<StatementNode>>(String error)) {

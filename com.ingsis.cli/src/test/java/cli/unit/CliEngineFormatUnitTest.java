@@ -23,17 +23,14 @@ class CliEngineFormatUnitTest {
             "Given: CliEngine format method | When: formatting code | Then: formats output to"
                     + " writer")
     void cliEngine_whenInvokingFormatMethod_thenFormatsSuccessfully() {
-        // Given: unformatted source code
         String inputCode = "let x: string = \"hello\";\nprintln(x);\n";
         Engine engine = new CliEngine();
         ByteArrayInputStream in =
                 new ByteArrayInputStream(inputCode.getBytes(StandardCharsets.UTF_8));
         StringWriter writer = new StringWriter();
 
-        // When: formatting with CliEngine
         Result<String> result = engine.format(Version.V_1_0, in, null, writer);
 
-        // Then: format succeeds
         assertTrue(result.isCorrect());
         String formatted = writer.toString();
         assertTrue(formatted.contains("let x: string = \"hello\";"));

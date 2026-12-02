@@ -32,14 +32,11 @@ class TokenSpansUnitTest {
             "Given: three consumed tokens | When: computing the span | Then: ends where the last"
                     + " consumed token ends")
     void from_whenTokensConsumed_thenEndsAtLastConsumedToken() {
-        // Given
         TokenStreamAdapter before = new TokenStreamAdapter(tokens, 0);
         TokenStreamAdapter after = new TokenStreamAdapter(tokens, 3);
 
-        // When
         SourceRange span = TokenSpans.from(START, before, after);
 
-        // Then
         assertEquals(new SourceRange(START, new Position(1, 6)), span);
     }
 
@@ -48,13 +45,10 @@ class TokenSpansUnitTest {
             "Given: nothing consumed | When: computing the span | Then: falls back to the start"
                     + " position")
     void from_whenNothingConsumed_thenFallsBackToStart() {
-        // Given
         TokenStreamAdapter stream = new TokenStreamAdapter(tokens, 1);
 
-        // When
         SourceRange span = TokenSpans.from(START, stream, stream);
 
-        // Then
         assertEquals(SourceRange.at(START), span);
     }
 
@@ -63,14 +57,11 @@ class TokenSpansUnitTest {
             "Given: a last token that cannot be peeked | When: computing the span | Then: falls"
                     + " back to the start position")
     void from_whenLastTokenUnavailable_thenFallsBackToStart() {
-        // Given
         TokenStreamAdapter before = new TokenStreamAdapter(tokens, 3);
         TokenStreamAdapter after = new TokenStreamAdapter(tokens, 5);
 
-        // When
         SourceRange span = TokenSpans.from(START, before, after);
 
-        // Then
         assertEquals(SourceRange.at(START), span);
     }
 }

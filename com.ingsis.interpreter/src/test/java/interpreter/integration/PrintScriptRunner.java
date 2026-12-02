@@ -39,7 +39,6 @@ final class PrintScriptRunner {
         this.env = env;
     }
 
-    // Arma Semantic(Syntactic(Lexer(CharStream))) como lo hace el engine y se lo da al intérprete.
     Result<SemanticEnvironment> run(String source, Consumer<String> output) {
         SemanticEnvironment[] last = new SemanticEnvironment[] {new SemanticEnvironment()};
         Result<Void> result =

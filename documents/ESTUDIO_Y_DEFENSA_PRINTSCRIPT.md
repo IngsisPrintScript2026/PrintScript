@@ -1467,8 +1467,8 @@ Mejor conocerlas vos antes de que te las marquen. Para cada una, una respuesta c
 
 **Código muerto / restos**
 - `com.ingsis.parser/src/main/java/Parser.java` (paquete por defecto), `semantic.SemanticStep`,
-  `tokenstream.version.GrammarRules`, `environment.Scope`, `state.State`, `LinesAfterPrintlnRule`
-  (fuera de la lista por defecto), `TokenStreamSca` y `ASTFormatter` (no conectados a la CLI),
+  `tokenstream.version.GrammarRules`, `environment.Scope`, `state.State`,
+  `TokenStreamSca` y `ASTFormatter` (no conectados a la CLI),
   `buildSrc/.../com.ingsis.java-conventions.gradle`.
 
 **Del build**

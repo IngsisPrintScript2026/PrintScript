@@ -22,7 +22,6 @@ class TokenMatcherIntegrationTest {
             "Given: TokenMatcher chain | When: matching full suite of language lexemes | Then: maps"
                     + " every lexeme to correct TokenType")
     void tokenMatcherChain_whenMatchingFullSuiteOfLexemes_thenMapsEveryLexemeAccurately() {
-        // Given: map of expected lexemes to TokenTypes
         Map<String, TokenType> expectedMatches =
                 Map.ofEntries(
                         Map.entry("let", TokenType.LET),
@@ -39,7 +38,6 @@ class TokenMatcherIntegrationTest {
                         Map.entry("false", TokenType.BOOLEAN_LITERAL),
                         Map.entry("myVariable", TokenType.IDENTIFIER));
 
-        // When & Then: iterating through each lexeme through TokenMatcher chain
         for (Map.Entry<String, TokenType> entry : expectedMatches.entrySet()) {
             Result<TokenType> result = ChainTokenTypeMatcher.defaultChain().match(entry.getKey());
             assertTrue(result.isCorrect(), "Should match: " + entry.getKey());

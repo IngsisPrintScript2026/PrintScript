@@ -164,7 +164,7 @@ Ejecuta el AST interpretando las sentencias en memoria.
 ### 3.6. Módulo `com.ingsis.formatter`
 Reescribe código fuente aplicando estilos configurables.
 - **`TokenStreamFormatter`**: Analiza pares de tokens sucesivos y ajusta los separadores (espacios y saltos de línea) preservando la integridad del código fuente.
-- **Reglas de Formato (`formatter.rule.*`)**: `SpaceBeforeColonRule`, `SpaceAfterColonRule`, `SpaceAroundEqualsRule`, `SpaceAroundOperatorsRule`, `IndentationRule`, `LinesAfterPrintlnRule`, `BracePositionRule`.
+- **Reglas de Formato (`formatter.rule.*`)**: `SpaceBeforeColonRule`, `SpaceAfterColonRule`, `SpaceAroundEqualsRule`, `SpaceAroundOperatorsRule`, `IndentationRule`, `BracePositionRule`.
 - **`YamlFormatRulesLoader`**: Lee archivos YAML de configuración y genera el `FormatContext`.
 
 ### 3.7. Módulo `com.ingsis.sca`

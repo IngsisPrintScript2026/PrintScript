@@ -20,7 +20,6 @@ import syntactic.parser.ParserFactory;
 import tokenstream.TokenStream;
 import version.Version;
 
-// Semantic(Syntactic(tokens)) consumido de a un nodo, como lo hacen el engine y el intérprete.
 public record Pipeline(Parser<StatementNode> parser, SemanticChecker checker) {
     public Pipeline(Version version) {
         this(ParserFactory.createParser(version), new SemanticChecker(version));

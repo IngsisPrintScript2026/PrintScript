@@ -50,10 +50,8 @@ class ExpressionStatementUnitTest {
             "Given: an expression used as a statement | When: creating the statement | Then: it"
                     + " keeps its content and its range covers the ';'")
     void createExpressionStatement_whenExpression_thenRangeCoversSemicolon(ExpressionNode expr) {
-        // When
         ExpressionNode statement = NodeFactory.createExpressionStatement(expr, SEMICOLON);
 
-        // Then
         assertEquals(expr.getClass(), statement.getClass());
         assertEquals(expr.symbol(), statement.symbol());
         assertEquals(new SourceRange(new Position(1, 1), new Position(1, 10)), statement.range());

@@ -42,15 +42,12 @@ class LazyTokenStreamErrorsUnitTest {
             "Given: a lexer whose head token is 'x' | When: consuming a '=' | Then: fails naming"
                     + " 'x' and its range")
     void lazyTokenStream_whenHeadDoesNotMatch_thenReportsUnexpectedTokenWithRange() {
-        // Given
         TokenStream stream =
                 new LazyTokenStream(
                         new FakeTokenIterator(List.of(token(TokenType.IDENTIFIER, "x", 1)), "EOF"));
 
-        // When
         Result<IterationStep<Token>> result = stream.consume(TokenType.EQUAL);
 
-        // Then
         assertEquals(
                 "Unexpected token 'x' from line 1, column 1 to line 1, column 1", errorOf(result));
     }
@@ -60,13 +57,10 @@ class LazyTokenStreamErrorsUnitTest {
             "Given: a lexer that is already at EOF | When: consuming a ';' | Then: fails with"
                     + " 'Unexpected end of file'")
     void lazyTokenStream_whenConsumingTypeAtEof_thenReportsUnexpectedEndOfFile() {
-        // Given
         TokenStream stream = new LazyTokenStream(new FakeTokenIterator(List.of(), "EOF"));
 
-        // When
         Result<IterationStep<Token>> result = stream.consume(TokenType.SEMICOLON);
 
-        // Then
         assertEquals("Unexpected end of file", errorOf(result));
     }
 
@@ -75,17 +69,14 @@ class LazyTokenStreamErrorsUnitTest {
             "Given: a lexer that fails with an already-labelled lexical error | When: consuming a"
                     + " ';' | Then: the error passes through without a double prefix")
     void lazyTokenStream_whenLexerErrorIsLabelled_thenPassesThroughUnchanged() {
-        // Given
         TokenStream stream =
                 afterFirst(
                         new LazyTokenStream(
                                 new FakeTokenIterator(
                                         List.of(token(TokenType.IDENTIFIER, "x", 1)), LEXICAL)));
 
-        // When
         Result<IterationStep<Token>> result = stream.consume(TokenType.SEMICOLON);
 
-        // Then
         assertEquals(LEXICAL, errorOf(result));
     }
 
@@ -94,17 +85,14 @@ class LazyTokenStreamErrorsUnitTest {
             "Given: a lexer that fails with a raw message | When: consuming any token | Then: the"
                     + " message is prefixed with 'Lexical error: '")
     void lazyTokenStream_whenLexerErrorIsRaw_thenPrefixesLexicalError() {
-        // Given
         TokenStream stream =
                 afterFirst(
                         new LazyTokenStream(
                                 new FakeTokenIterator(
                                         List.of(token(TokenType.IDENTIFIER, "x", 1)), "bad char")));
 
-        // When
         Result<IterationStep<Token>> result = stream.consume();
 
-        // Then
         assertEquals("Lexical error: bad char", errorOf(result));
     }
 
@@ -113,16 +101,13 @@ class LazyTokenStreamErrorsUnitTest {
             "Given: a lexer that fails after one token | When: peeking past that token | Then: the"
                     + " peek reports the lexical error")
     void lazyTokenStream_whenPeekingIntoLexicalError_thenReportsIt() {
-        // Given
         TokenStream stream =
                 new LazyTokenStream(
                         new FakeTokenIterator(
                                 List.of(token(TokenType.IDENTIFIER, "x", 1)), "bad char"));
 
-        // When
         Result<Token> result = stream.peek(1);
 
-        // Then
         assertTrue(errorOf(result).startsWith("Lexical error"));
     }
 
@@ -131,7 +116,6 @@ class LazyTokenStreamErrorsUnitTest {
             "Given: a stream of two tokens | When: peeking a negative offset or beyond EOF | Then:"
                     + " both peeks fail")
     void lazyTokenStream_whenPeekingOutOfBounds_thenFails() {
-        // Given
         TokenStream stream =
                 new LazyTokenStream(
                         new FakeTokenIterator(
@@ -140,11 +124,9 @@ class LazyTokenStreamErrorsUnitTest {
                                         token(TokenType.SEMICOLON, ";", 2)),
                                 "EOF"));
 
-        // When
         Result<Token> negative = stream.peek(-1);
         Result<Token> beyond = stream.peek(5);
 
-        // Then
         assertFalse(negative.isCorrect());
         assertFalse(beyond.isCorrect());
     }
@@ -154,15 +136,12 @@ class LazyTokenStreamErrorsUnitTest {
             "Given: a stream of one token | When: consuming it | Then: the next stream is empty and"
                     + " its pointer moved by one")
     void lazyTokenStream_whenLastTokenConsumed_thenNextStreamIsEmpty() {
-        // Given
         TokenStream stream =
                 new LazyTokenStream(
                         new FakeTokenIterator(List.of(token(TokenType.SEMICOLON, ";", 1)), "EOF"));
 
-        // When
         TokenStream next = afterFirst(stream);
 
-        // Then
         assertTrue(next.isEmpty());
         assertEquals(1, next.pointer());
     }

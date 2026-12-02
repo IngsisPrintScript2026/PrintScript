@@ -9,6 +9,8 @@ application {
 run {
     standardInput = System.in
     workingDir = rootProject.projectDir
+    // Un exit code != 0 de la CLI (p. ej. lint con violaciones) no es un fallo del build.
+    ignoreExitValue = true
 }
 
 dependencies {

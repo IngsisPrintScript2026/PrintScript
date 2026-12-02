@@ -8,7 +8,6 @@ class PublishingConventionPlugin implements Plugin<Project> {
         project.plugins.apply('java')
         project.plugins.apply('maven-publish')
 
-        // Ensure project.version is set to an immutable release version (never SNAPSHOT)
         String resolvedVersion = (project.findProperty('version')
                 ?: System.getenv('RELEASE_VERSION')
                 ?: project.rootProject.version) as String

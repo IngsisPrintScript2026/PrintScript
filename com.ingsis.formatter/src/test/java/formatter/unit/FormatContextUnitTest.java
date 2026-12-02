@@ -21,13 +21,10 @@ class FormatContextUnitTest {
             "Given: the default FormatContext | When: reading its options | Then: uses the"
                     + " documented defaults")
     void formatContext_whenDefault_thenUsesDocumentedDefaults() {
-        // Given
         FormatContext ctx = new FormatContext();
 
-        // When
         int indent = ctx.getIndentSpaces();
 
-        // Then
         assertEquals(4, indent);
         assertFalse(ctx.spaceBeforeColon());
         assertTrue(ctx.spaceAfterColon() && ctx.spaceAroundEquals());
@@ -41,13 +38,10 @@ class FormatContextUnitTest {
             "Given: a FormatContext with indent spaces unset | When: reading the indent spaces |"
                     + " Then: falls back to 4")
     void formatContext_whenIndentSpacesUnset_thenFallsBackToFour() {
-        // Given
         FormatContext ctx = FormatContextBuilder.unset().build();
 
-        // When
         int indent = ctx.getIndentSpaces();
 
-        // Then
         assertEquals(4, indent);
     }
 
@@ -56,15 +50,12 @@ class FormatContextUnitTest {
             "Given: a FormatContext with explicit options | When: reading them | Then: returns the"
                     + " configured values")
     void formatContext_whenOptionsSet_thenReturnsThem() {
-        // Given
         FormatContext ctx =
                 new FormatContext(
                         0, 2, true, false, false, false, true, 3, true, false, true, false, 2);
 
-        // When
         int indent = ctx.getIndentSpaces();
 
-        // Then
         assertEquals(2, indent);
         assertTrue(ctx.spaceBeforeColon());
         assertFalse(ctx.spaceAfterColon() || ctx.spaceAroundEquals());
@@ -79,10 +70,8 @@ class FormatContextUnitTest {
             "Given: the 12-argument constructor | When: building a context | Then: lines before"
                     + " println stays unset")
     void formatContext_whenTwelveArgConstructor_thenLinesBeforePrintlnIsNull() {
-        // Given
         Boolean spaceAfterComma = false;
 
-        // When
         FormatContext ctx =
                 new FormatContext(
                         0,
@@ -98,7 +87,6 @@ class FormatContextUnitTest {
                         null,
                         spaceAfterComma);
 
-        // Then
         assertNull(ctx.lineBreaksBeforePrintln());
         assertEquals(false, ctx.spaceAfterComma());
     }
@@ -108,15 +96,12 @@ class FormatContextUnitTest {
             "Given: the 11-argument constructor | When: building a context | Then: space after"
                     + " comma defaults to true and lines before println stays unset")
     void formatContext_whenElevenArgConstructor_thenSpaceAfterCommaIsTrue() {
-        // Given
         Integer indentSpaces = 3;
 
-        // When
         FormatContext ctx =
                 new FormatContext(
                         0, indentSpaces, null, null, null, null, null, null, null, null, null);
 
-        // Then
         assertEquals(true, ctx.spaceAfterComma());
         assertNull(ctx.lineBreaksBeforePrintln());
         assertEquals(3, ctx.getIndentSpaces());
