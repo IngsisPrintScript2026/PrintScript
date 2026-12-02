@@ -7,7 +7,7 @@ package parser.fake;
 import java.util.ArrayList;
 import java.util.List;
 import node.StatementNode;
-import pipeline.StatementAction;
+import parser.support.StatementAction;
 import result.Result;
 import semantic.environment.SemanticEnvironment;
 

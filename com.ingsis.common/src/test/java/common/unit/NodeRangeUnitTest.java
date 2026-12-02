@@ -8,17 +8,24 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.math.BigDecimal;
 import java.util.List;
-import node.BooleanLiteralNode;
-import node.CallFunctionNode;
+import node.AssignNode;
+import node.DeclarationKeywordNode;
 import node.IdentifierNode;
+import node.NilExpressionNode;
 import node.NumberLiteralNode;
 import node.OperatorNode;
-import node.StringLiteralNode;
+import node.ProgramNode;
+import node.expression.literal.DataType;
 import node.expression.operator.OperatorType;
+import node.factory.NodeFactory;
+import node.keyword.declaration.DeclarationInfo;
+import node.keyword.declaration.DeclarationType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import position.Position;
 import position.SourceRange;
+import token.Token;
+import token.TokenType;
 
 class NodeRangeUnitTest {
 
@@ -26,135 +33,132 @@ class NodeRangeUnitTest {
         return new SourceRange(new Position(startLine, startCol), new Position(endLine, endCol));
     }
 
-    @Test
-    @DisplayName(
-            "Given: text 'abc' starting at 2:5 | When: computing its span | Then: ends on the"
-                    + " last character, 2:7")
-    void spanning_whenSingleLineText_thenEndsOnLastCharacter() {
-        // Given
-        Position start = new Position(2, 5);
-
-        // When
-        SourceRange span = SourceRange.spanning(start, "abc");
-
-        // Then
-        assertEquals(range(2, 5, 2, 7), span);
+    private static Token token(TokenType type, String value, int line, int column) {
+        return new Token(
+                type,
+                value,
+                new Position(line, column),
+                new Position(line, column + value.length() - 1));
     }
 
     @Test
     @DisplayName(
-            "Given: text with a line break starting at 1:10 | When: computing its span | Then:"
-                    + " ends on the next line")
-    void spanning_whenTextHasNewline_thenEndsOnFollowingLine() {
+            "Given: two ranges | When: covering them | Then: goes from the start of the first to"
+                    + " the end of the last")
+    void covering_whenTwoRanges_thenSpansFromFirstStartToLastEnd() {
         // Given
-        Position start = new Position(1, 10);
+        SourceRange first = range(1, 3, 1, 5);
+        SourceRange last = range(2, 1, 2, 8);
 
         // When
-        SourceRange span = SourceRange.spanning(start, "\"ab\ncd\"");
+        SourceRange covered = SourceRange.covering(first, last);
 
         // Then
-        assertEquals(range(1, 10, 2, 3), span);
+        assertEquals(range(1, 3, 2, 8), covered);
     }
 
     @Test
     @DisplayName(
-            "Given: empty text or an unknown start | When: computing its span | Then: falls back"
-                    + " to the start or to an unknown range")
-    void spanning_whenEmptyOrUnknown_thenFallsBack() {
+            "Given: identifier token 'my_name' at 2:5 | When: creating its node | Then: the node"
+                    + " keeps the token range, 2:5 to 2:11")
+    void identifier_whenCreatedFromToken_thenKeepsTheTokenRange() {
         // Given
-        Position start = new Position(3, 4);
+        Token name = token(TokenType.IDENTIFIER, "my_name", 2, 5);
 
         // When
-        SourceRange empty = SourceRange.spanning(start, "");
-        SourceRange unknown = SourceRange.spanning(null, "abc");
-        SourceRange partial = SourceRange.spanning(new Position(null, 1), "abc");
+        IdentifierNode id = NodeFactory.createIdentifier(name);
 
         // Then
-        assertEquals(SourceRange.at(start), empty);
-        assertEquals("at an unknown position", unknown.toString());
-        assertEquals("at an unknown position", partial.toString());
+        assertEquals(range(2, 5, 2, 11), id.range());
+        assertEquals(2, id.line());
+        assertEquals(5, id.column());
     }
 
     @Test
     @DisplayName(
-            "Given: identifier 'my_name' at 2:5 | When: asking its range | Then: covers the"
-                    + " whole name, 2:5 to 2:11")
-    void identifier_whenAskedForRange_thenCoversTheName() {
+            "Given: a + 10 with 'a' at 1:9 | When: creating the operator | Then: goes from the"
+                    + " left operand start to the right operand end")
+    void operator_whenCreated_thenSpansBothOperands() {
         // Given
-        IdentifierNode id = new IdentifierNode("my_name", 2, 5);
+        IdentifierNode left = NodeFactory.createIdentifier(token(TokenType.IDENTIFIER, "a", 1, 9));
+        NumberLiteralNode right = new NumberLiteralNode(BigDecimal.TEN, range(1, 13, 1, 14));
 
         // When
-        SourceRange span = id.range();
+        OperatorNode sum = NodeFactory.createOperator(OperatorType.PLUS, left, right);
 
         // Then
-        assertEquals("from line 2, column 5 to line 2, column 11", span.toString());
+        assertEquals(range(1, 9, 1, 14), sum.range());
     }
 
     @Test
     @DisplayName(
-            "Given: literals of each type | When: asking their range | Then: strings include"
-                    + " the quotes and numbers keep their written form")
-    void literals_whenAskedForRange_thenCoverTheirSourceText() {
+            "Given: 'let x: number = 5;' | When: creating the declaration | Then: goes from the"
+                    + " keyword to the semicolon")
+    void declaration_whenCreated_thenSpansFromKeywordToSemicolon() {
         // Given
-        StringLiteralNode text = new StringLiteralNode("Joe", 1, 10);
-        NumberLiteralNode number = new NumberLiteralNode(new BigDecimal("3.50"), 1, 3);
-        BooleanLiteralNode bool = new BooleanLiteralNode(false, 4, 1);
+        Token let = token(TokenType.LET, "let", 1, 1);
+        IdentifierNode id = NodeFactory.createIdentifier(token(TokenType.IDENTIFIER, "x", 1, 5));
+        NumberLiteralNode five = new NumberLiteralNode(new BigDecimal("5"), range(1, 17, 1, 17));
+        Token semicolon = token(TokenType.SEMICOLON, ";", 1, 18);
+
+        // When
+        DeclarationKeywordNode decl =
+                NodeFactory.createDeclaration(
+                        new DeclarationInfo(DeclarationType.LET, DataType.NUMBER, let),
+                        id,
+                        five,
+                        semicolon);
+
+        // Then
+        assertEquals(range(1, 1, 1, 18), decl.range());
+    }
+
+    @Test
+    @DisplayName(
+            "Given: 'x = 5;' | When: creating the assignment | Then: goes from the identifier to"
+                    + " the semicolon")
+    void assign_whenCreated_thenSpansFromIdentifierToSemicolon() {
+        // Given
+        IdentifierNode id = NodeFactory.createIdentifier(token(TokenType.IDENTIFIER, "x", 3, 1));
+        NumberLiteralNode five = new NumberLiteralNode(new BigDecimal("5"), range(3, 5, 3, 5));
+        Token semicolon = token(TokenType.SEMICOLON, ";", 3, 6);
+
+        // When
+        AssignNode assign = NodeFactory.createAssign(id, five, semicolon);
+
+        // Then
+        assertEquals(range(3, 1, 3, 6), assign.range());
+    }
+
+    @Test
+    @DisplayName(
+            "Given: a program with statements and an empty one | When: creating them | Then: the"
+                    + " first covers all statements and the empty one sits at 1:1")
+    void program_whenCreated_thenCoversItsStatements() {
+        // Given
+        IdentifierNode first = NodeFactory.createIdentifier(token(TokenType.IDENTIFIER, "a", 1, 1));
+        IdentifierNode last = NodeFactory.createIdentifier(token(TokenType.IDENTIFIER, "bc", 4, 2));
+
+        // When
+        ProgramNode program = NodeFactory.createProgram(List.of(first, last));
+        ProgramNode empty = NodeFactory.createProgram(List.of());
+
+        // Then
+        assertEquals(range(1, 1, 4, 3), program.range());
+        assertEquals(SourceRange.at(1, 1), empty.range());
+    }
+
+    @Test
+    @DisplayName(
+            "Given: a nil expression | When: asking its position | Then: it is unknown and line"
+                    + " and column fall back to -1")
+    void nil_whenAskedForPosition_thenIsUnknown() {
+        // Given
+        NilExpressionNode nil = new NilExpressionNode();
 
         // When / Then
-        assertEquals(range(1, 10, 1, 14), text.range());
-        assertEquals(range(1, 3, 1, 6), number.range());
-        assertEquals(range(4, 1, 4, 5), bool.range());
-    }
-
-    @Test
-    @DisplayName(
-            "Given: a + 10 with 'a' at 1:9 | When: asking the operator range | Then: goes from"
-                    + " the left operand start to the right operand end")
-    void operator_whenAskedForRange_thenSpansBothOperands() {
-        // Given
-        OperatorNode sum =
-                new OperatorNode(
-                        OperatorType.PLUS,
-                        new IdentifierNode("a", 1, 9),
-                        new NumberLiteralNode(new BigDecimal("10"), 1, 13),
-                        1,
-                        11);
-
-        // When
-        SourceRange span = sum.range();
-
-        // Then
-        assertEquals(range(1, 9, 1, 14), span);
-    }
-
-    @Test
-    @DisplayName(
-            "Given: an operator without operands | When: asking its range | Then: falls back to"
-                    + " the operator position")
-    void operator_whenOperandsMissing_thenUsesItsOwnPosition() {
-        // Given
-        OperatorNode sum = new OperatorNode(OperatorType.PLUS, null, null, 2, 7);
-
-        // When
-        SourceRange span = sum.range();
-
-        // Then
-        assertEquals(range(2, 7, 2, 7), span);
-    }
-
-    @Test
-    @DisplayName(
-            "Given: a node that does not know its end | When: asking its range | Then: the"
-                    + " default range is just its start")
-    void node_whenNoSpecificRange_thenDefaultsToStart() {
-        // Given
-        CallFunctionNode call =
-                new CallFunctionNode(new IdentifierNode("println", 3, 1), List.of(), 3, 1);
-
-        // When
-        SourceRange span = call.range();
-
-        // Then
-        assertEquals(range(3, 1, 3, 1), span);
+        assertEquals("at an unknown position", nil.range().toString());
+        assertEquals(-1, nil.line());
+        assertEquals(-1, nil.column());
     }
 }

@@ -26,6 +26,7 @@ import node.expression.literal.DataType;
 import node.keyword.declaration.DeclarationType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import position.SourceRange;
 import result.CorrectResult;
 import result.Result;
 import semantic.SemanticChecker;
@@ -47,11 +48,10 @@ class SemanticCheckerIntegrationTest {
         DeclarationKeywordNode letDecl =
                 new DeclarationKeywordNode(
                         DeclarationType.LET,
-                        new IdentifierNode("x", 1, 1),
-                        new NumberLiteralNode(BigDecimal.TEN, 1, 1),
+                        new IdentifierNode("x", SourceRange.at(1, 1)),
+                        new NumberLiteralNode(BigDecimal.TEN, SourceRange.at(1, 1)),
                         DataType.NUMBER,
-                        1,
-                        1);
+                        SourceRange.at(1, 1));
 
         // When: checking valid let declaration
         Result<SemanticEnvironment> res1 = checker.checkNode(letDecl, new SemanticEnvironment());
@@ -70,11 +70,10 @@ class SemanticCheckerIntegrationTest {
         DeclarationKeywordNode badTypeDecl =
                 new DeclarationKeywordNode(
                         DeclarationType.LET,
-                        new IdentifierNode("y", 1, 1),
-                        new StringLiteralNode("text", 1, 1),
+                        new IdentifierNode("y", SourceRange.at(1, 1)),
+                        new StringLiteralNode("text", SourceRange.at(1, 1)),
                         DataType.NUMBER,
-                        1,
-                        1);
+                        SourceRange.at(1, 1));
         Result<SemanticEnvironment> badTypeRes = checker.checkNode(badTypeDecl, env1);
 
         // Then: fails with type mismatch error
@@ -84,11 +83,10 @@ class SemanticCheckerIntegrationTest {
         DeclarationKeywordNode uninitDecl =
                 new DeclarationKeywordNode(
                         DeclarationType.LET,
-                        new IdentifierNode("z", 1, 1),
+                        new IdentifierNode("z", SourceRange.at(1, 1)),
                         new NilExpressionNode(),
                         DataType.NUMBER,
-                        1,
-                        1);
+                        SourceRange.at(1, 1));
         Result<SemanticEnvironment> uninitRes = checker.checkNode(uninitDecl, env1);
 
         // Then: succeeds
@@ -98,10 +96,9 @@ class SemanticCheckerIntegrationTest {
         // When: valid assignment x = 99;
         AssignNode validAssign =
                 new AssignNode(
-                        new IdentifierNode("x", 1, 1),
-                        new NumberLiteralNode(BigDecimal.valueOf(99), 1, 1),
-                        1,
-                        1);
+                        new IdentifierNode("x", SourceRange.at(1, 1)),
+                        new NumberLiteralNode(BigDecimal.valueOf(99), SourceRange.at(1, 1)),
+                        SourceRange.at(1, 1));
         Result<SemanticEnvironment> validAssignRes = checker.checkNode(validAssign, env2);
 
         // Then: succeeds
@@ -110,10 +107,9 @@ class SemanticCheckerIntegrationTest {
         // When: assignment to undeclared variable unknown = 99;
         AssignNode undeclAssign =
                 new AssignNode(
-                        new IdentifierNode("unknown", 1, 1),
-                        new NumberLiteralNode(BigDecimal.valueOf(99), 1, 1),
-                        1,
-                        1);
+                        new IdentifierNode("unknown", SourceRange.at(1, 1)),
+                        new NumberLiteralNode(BigDecimal.valueOf(99), SourceRange.at(1, 1)),
+                        SourceRange.at(1, 1));
         Result<SemanticEnvironment> undeclRes = checker.checkNode(undeclAssign, env2);
 
         // Then: fails
@@ -123,21 +119,19 @@ class SemanticCheckerIntegrationTest {
         DeclarationKeywordNode constDecl =
                 new DeclarationKeywordNode(
                         DeclarationType.CONST,
-                        new IdentifierNode("PI", 1, 1),
-                        new NumberLiteralNode(BigDecimal.valueOf(3.14), 1, 1),
+                        new IdentifierNode("PI", SourceRange.at(1, 1)),
+                        new NumberLiteralNode(BigDecimal.valueOf(3.14), SourceRange.at(1, 1)),
                         DataType.NUMBER,
-                        1,
-                        1);
+                        SourceRange.at(1, 1));
         SemanticEnvironment envWithConst =
                 ((CorrectResult<SemanticEnvironment>)
                                 checker.checkNode(constDecl, new SemanticEnvironment()))
                         .value();
         AssignNode reassignConst =
                 new AssignNode(
-                        new IdentifierNode("PI", 1, 1),
-                        new NumberLiteralNode(BigDecimal.valueOf(3.1415), 1, 1),
-                        1,
-                        1);
+                        new IdentifierNode("PI", SourceRange.at(1, 1)),
+                        new NumberLiteralNode(BigDecimal.valueOf(3.1415), SourceRange.at(1, 1)),
+                        SourceRange.at(1, 1));
         Result<SemanticEnvironment> reassignRes = checker.checkNode(reassignConst, envWithConst);
 
         // Then: fails because variable is immutable
@@ -155,18 +149,16 @@ class SemanticCheckerIntegrationTest {
         // When: checking valid if statement with boolean condition
         IfKeywordNode ifNode =
                 new IfKeywordNode(
-                        new BooleanLiteralNode(true, 1, 1),
+                        new BooleanLiteralNode(true, SourceRange.at(1, 1)),
                         List.of(
                                 new DeclarationKeywordNode(
                                         DeclarationType.LET,
-                                        new IdentifierNode("inner", 1, 1),
-                                        new NumberLiteralNode(BigDecimal.ONE, 1, 1),
+                                        new IdentifierNode("inner", SourceRange.at(1, 1)),
+                                        new NumberLiteralNode(BigDecimal.ONE, SourceRange.at(1, 1)),
                                         DataType.NUMBER,
-                                        1,
-                                        1)),
+                                        SourceRange.at(1, 1))),
                         List.of(),
-                        1,
-                        1);
+                        SourceRange.at(1, 1));
         Result<SemanticEnvironment> ifRes = checker.checkNode(ifNode, new SemanticEnvironment());
 
         // Then: succeeds
@@ -175,7 +167,10 @@ class SemanticCheckerIntegrationTest {
         // When: checking if statement with non-boolean condition
         IfKeywordNode badIf =
                 new IfKeywordNode(
-                        new NumberLiteralNode(BigDecimal.ONE, 1, 1), List.of(), List.of(), 1, 1);
+                        new NumberLiteralNode(BigDecimal.ONE, SourceRange.at(1, 1)),
+                        List.of(),
+                        List.of(),
+                        SourceRange.at(1, 1));
         Result<SemanticEnvironment> badIfRes = checker.checkNode(badIf, new SemanticEnvironment());
 
         // Then: fails
@@ -184,10 +179,9 @@ class SemanticCheckerIntegrationTest {
         // When: checking valid println call
         CallFunctionNode call =
                 new CallFunctionNode(
-                        new IdentifierNode("println", 1, 1),
-                        List.of(new StringLiteralNode("hi", 1, 1)),
-                        1,
-                        1);
+                        new IdentifierNode("println", SourceRange.at(1, 1)),
+                        List.of(new StringLiteralNode("hi", SourceRange.at(1, 1))),
+                        SourceRange.at(1, 1));
         Result<SemanticEnvironment> callRes = checker.checkNode(call, new SemanticEnvironment());
 
         // Then: succeeds
@@ -196,10 +190,9 @@ class SemanticCheckerIntegrationTest {
         // When: checking function call with unresolved argument
         CallFunctionNode badCall =
                 new CallFunctionNode(
-                        new IdentifierNode("println", 1, 1),
-                        List.of(new IdentifierNode("unresolved", 1, 1)),
-                        1,
-                        1);
+                        new IdentifierNode("println", SourceRange.at(1, 1)),
+                        List.of(new IdentifierNode("unresolved", SourceRange.at(1, 1))),
+                        SourceRange.at(1, 1));
         Result<SemanticEnvironment> badCallRes =
                 checker.checkNode(badCall, new SemanticEnvironment());
 
@@ -207,7 +200,7 @@ class SemanticCheckerIntegrationTest {
         assertFalse(badCallRes.isCorrect());
 
         // When: checking whole ProgramNode
-        ProgramNode program = new ProgramNode(List.of(call, ifNode), 1, 1);
+        ProgramNode program = new ProgramNode(List.of(call, ifNode), SourceRange.at(1, 1));
         Result<SemanticEnvironment> progRes = checker.check(program);
 
         // Then: passes semantic validation

@@ -80,7 +80,7 @@ Aplica `buildlogic.java-common-conventions` y añade `java-library` (habilitando
 ### 2.3. `buildlogic.java-application-conventions`
 Utilizado exclusivamente por [`:com.ingsis.engine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine/build.gradle).
 Aplica `buildlogic.java-common-conventions` y añade:
-- Plugin `application` (punto de entrada `mainClass = 'engine.CliEngine'`).
+- Plugin `application` (punto de entrada `mainClass = 'cli.CliEngine'`).
 - Plugin `shadow` (`com.github.johnrengelman.shadow`) para empaquetar un Fat JAR ejecutable autónomo.
 - Dependencia con `info.picocli:picocli:4.7.7` para parseo de argumentos de línea de comandos.
 
@@ -158,7 +158,7 @@ A continuación se detallan las tareas principales que se corren en el flujo dia
 
 ## 5. Ejecución del Motor (PrintScript CLI Engine)
 
-El módulo [`com.ingsis.engine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine) expone la interfaz de línea de comandos integrada de PrintScript ([`CliEngine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine/src/main/java/engine/CliEngine.java)), soportando tanto ejecución por archivo como pipes desde `STDIN`, modo interactivo (REPL) y compatibilidad con las versiones `1.0` y `1.1`.
+El módulo [`com.ingsis.engine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine) expone la interfaz de línea de comandos integrada de PrintScript ([`CliEngine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.cli/src/main/java/cli/CliEngine.java)), soportando tanto ejecución por archivo como pipes desde `STDIN`, modo interactivo (REPL) y compatibilidad con las versiones `1.0` y `1.1`.
 
 ### 5.1. Formas de Ejecución
 
@@ -166,15 +166,15 @@ Existen dos vías principales para ejecutar la CLI localmente:
 
 1. **Vía Gradle (desarrollo y pruebas rápidas):**
    ```bash
-   ./gradlew :com.ingsis.engine:run --args="<operación> [opciones]"
+   ./gradlew :com.ingsis.cli:run --args="<operación> [opciones]"
    ```
 2. **Vía Distribución Instalada (binario ejecutable standalone):**
    ```bash
    # 1. Generar la distribución ejecutable del engine
-   ./gradlew :com.ingsis.engine:installDist
+   ./gradlew :com.ingsis.cli:installDist
 
    # 2. Ejecutar el binario generado
-   ./com.ingsis.engine/build/install/com.ingsis.engine/bin/com.ingsis.engine <operación> [opciones]
+   ./com.ingsis.cli/build/install/com.ingsis.cli/bin/com.ingsis.cli <operación> [opciones]
    ```
 
 ---
@@ -197,19 +197,19 @@ Ejecuta el pipeline completo de PrintScript (Lexer $\rightarrow$ Parser $\righta
 
 - **Ejecutar un archivo con PrintScript 1.0:**
   ```bash
-  ./gradlew :com.ingsis.engine:run --args="Execution -v 1.0 -i ruta/al/archivo.ps"
+  ./gradlew :com.ingsis.cli:run --args="Execution -v 1.0 -i ruta/al/archivo.ps"
   ```
 - **Ejecutar un archivo con PrintScript 1.1 (soporta constantes y booleanos):**
   ```bash
-  ./gradlew :com.ingsis.engine:run --args="Execution -v 1.1 -i ruta/al/archivo_v11.ps"
+  ./gradlew :com.ingsis.cli:run --args="Execution -v 1.1 -i ruta/al/archivo_v11.ps"
   ```
 - **Ejecutar mediante Pipe (`STDIN`):**
   ```bash
-  echo 'let x: string = "Hola Mundo"; println(x);' | ./gradlew :com.ingsis.engine:run --args="Execution -v 1.0"
+  echo 'let x: string = "Hola Mundo"; println(x);' | ./gradlew :com.ingsis.cli:run --args="Execution -v 1.0"
   ```
 - **Con binario compilado:**
   ```bash
-  ./com.ingsis.engine/build/install/com.ingsis.engine/bin/com.ingsis.engine exec -v 1.0 -i archivo.ps
+  ./com.ingsis.cli/build/install/com.ingsis.cli/bin/com.ingsis.cli exec -v 1.0 -i archivo.ps
   ```
 - **Aliases disponibles:** `Execution`, `interpret`, `exec`.
 
@@ -218,15 +218,15 @@ Verifica que el código no tenga errores léxicos, sintácticos ni de tipos, sin
 
 - **Validar archivo con versión 1.0:**
   ```bash
-  ./gradlew :com.ingsis.engine:run --args="Validation -v 1.0 -i ruta/al/archivo.ps"
+  ./gradlew :com.ingsis.cli:run --args="Validation -v 1.0 -i ruta/al/archivo.ps"
   ```
 - **Validar archivo con versión 1.1:**
   ```bash
-  ./gradlew :com.ingsis.engine:run --args="validate -v 1.1 -i ruta/al/archivo_v11.ps"
+  ./gradlew :com.ingsis.cli:run --args="validate -v 1.1 -i ruta/al/archivo_v11.ps"
   ```
 - **Validar leyendo desde Pipe (`STDIN`):**
   ```bash
-  echo 'const x: boolean = true;' | ./gradlew :com.ingsis.engine:run --args="Validation -v 1.1"
+  echo 'const x: boolean = true;' | ./gradlew :com.ingsis.cli:run --args="Validation -v 1.1"
   ```
 - **Aliases disponibles:** `Validation`, `validate`.
 
@@ -235,15 +235,15 @@ Aplica las reglas de espaciado, sangría y saltos de línea provistas en un arch
 
 - **Formatear e imprimir en consola (`STDOUT`):**
   ```bash
-  ./gradlew :com.ingsis.engine:run --args="Formatting -v 1.0 -i ruta/al/codigo.ps -c config/formatter/rules.yaml"
+  ./gradlew :com.ingsis.cli:run --args="Formatting -v 1.0 -i ruta/al/codigo.ps -c config/formatter/rules.yaml"
   ```
 - **Formatear y guardar en un archivo de salida (`-o`):**
   ```bash
-  ./gradlew :com.ingsis.engine:run --args="format -v 1.0 -i ruta/al/codigo.ps -c config/formatter/rules.yaml -o formatted.ps"
+  ./gradlew :com.ingsis.cli:run --args="format -v 1.0 -i ruta/al/codigo.ps -c config/formatter/rules.yaml -o formatted.ps"
   ```
 - **Formatear leyendo desde `STDIN`:**
   ```bash
-  cat codigo.ps | ./gradlew :com.ingsis.engine:run --args="fmt -v 1.0 -c config/formatter/rules.yaml -o formatted.ps"
+  cat codigo.ps | ./gradlew :com.ingsis.cli:run --args="fmt -v 1.0 -c config/formatter/rules.yaml -o formatted.ps"
   ```
 - **Aliases disponibles:** `Formatting`, `format`, `fmt`.
 
@@ -252,11 +252,11 @@ Analiza el código en busca de violaciones de estilo y buenas prácticas (SCA) d
 
 - **Analizar archivo con reglas SCA:**
   ```bash
-  ./gradlew :com.ingsis.engine:run --args="Analyzing -v 1.0 -i ruta/al/archivo.ps -c config/sca/rules.yaml"
+  ./gradlew :com.ingsis.cli:run --args="Analyzing -v 1.0 -i ruta/al/archivo.ps -c config/sca/rules.yaml"
   ```
 - **Analizar con alias `lint` y versión 1.1:**
   ```bash
-  ./gradlew :com.ingsis.engine:run --args="lint -v 1.1 -i ruta/al/archivo_v11.ps -c config/sca/rules.yaml"
+  ./gradlew :com.ingsis.cli:run --args="lint -v 1.1 -i ruta/al/archivo_v11.ps -c config/sca/rules.yaml"
   ```
 - **Aliases disponibles:** `Analyzing`, `analyze`, `lint`.
 
@@ -265,11 +265,11 @@ Si se ejecuta el motor sin proveer el parámetro `-i` ni enviar datos por `STDIN
 
 - **Iniciar REPL en versión 1.0:**
   ```bash
-  ./gradlew :com.ingsis.engine:run
+  ./gradlew :com.ingsis.cli:run
   ```
 - **Iniciar REPL en versión 1.1:**
   ```bash
-  ./gradlew :com.ingsis.engine:run --args="-v 1.1"
+  ./gradlew :com.ingsis.cli:run --args="-v 1.1"
   ```
 - **Uso en el REPL:**
   - Escribe sentencias de PrintScript normalmente.
@@ -376,7 +376,7 @@ gh run watch "$(gh run list --workflow publish.yml --limit 1 --json databaseId -
 gh release create "v$VERSION" --verify-tag --title "Release $VERSION" --generate-notes
 
 # 6. (Opcional) Adjuntar la CLI empaquetada para que se pueda descargar desde la release
-./gradlew :com.ingsis.engine:distZip -Pversion="$VERSION"
+./gradlew :com.ingsis.cli:distZip -Pversion="$VERSION"
 gh release upload "v$VERSION" "com.ingsis.engine/build/distributions/com.ingsis.engine-$VERSION.zip"
 
 # 7. Verificar

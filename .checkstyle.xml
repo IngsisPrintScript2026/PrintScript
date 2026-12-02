@@ -11,22 +11,18 @@
     <module name="TreeWalker">
         <module name="OuterTypeFilename"/>
 
-        <!-- Regla 1: Máximo 20 líneas por método -->
         <module name="MethodLength">
             <property name="max" value="20"/>
             <property name="countEmpty" value="false"/>
         </module>
 
-        <!-- Regla 2: Una única sentencia por línea -->
         <module name="OneStatementPerLine"/>
 
-        <!-- Regla 3: Máximo 4 parámetros por método -->
         <module name="ParameterNumber">
             <property name="max" value="4"/>
             <property name="ignoreOverriddenMethods" value="true"/>
         </module>
 
-        <!-- Regla 4: Profundidad máxima de if anidados (2) -->
         <module name="NestedIfDepth">
             <property name="max" value="2"/>
         </module>

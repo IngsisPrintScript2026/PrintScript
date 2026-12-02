@@ -6,13 +6,13 @@ package node;
 
 import java.util.ArrayList;
 import java.util.List;
+import position.SourceRange;
 
 public record IfKeywordNode(
         ExpressionNode condition,
         List<StatementNode> thenBody,
         List<StatementNode> elseBody,
-        Integer line,
-        Integer column)
+        SourceRange range)
         implements StatementNode {
 
     public IfKeywordNode {

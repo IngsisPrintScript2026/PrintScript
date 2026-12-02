@@ -14,25 +14,27 @@ import java.util.List;
 import node.BooleanLiteralNode;
 import node.DeclarationKeywordNode;
 import node.ExpressionNode;
-import node.IdentifierNode;
+import node.NilExpressionNode;
+import node.NumberLiteralNode;
 import node.StatementNode;
 import node.StringLiteralNode;
 import node.expression.literal.DataType;
-import node.keyword.declaration.DeclarationInfo;
-import node.keyword.declaration.DeclarationType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import parser.support.Sources;
 import position.Position;
+import position.SourceRange;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
 import syntactic.Parser;
 import syntactic.parser.ParserFactory;
 import syntactic.parser.literal.BooleanLiteralParser;
+import syntactic.parser.literal.IdentifierParser;
 import syntactic.parser.literal.NumberLiteralParser;
 import syntactic.parser.literal.StringLiteralParser;
+import syntactic.parser.root.DeclarationParser;
 import syntactic.parser.root.LineExpressionParser;
-import syntactic.strategy.EmptyDeclarationSymbolStrategy;
 import syntactic.util.ArgumentsParserUtils;
 import syntactic.util.BlockParserUtils;
 import token.SymbolType;
@@ -135,31 +137,73 @@ class LiteralAndSymbolParsersUnitTest {
 
     @Test
     @DisplayName(
-            "Given: EmptyDeclarationSymbolStrategy | When: parsing declaration ended with semicolon"
-                    + " | Then: emits DeclarationKeywordNode")
-    void emptyDeclarationStrategy_whenParsingUnassignedDeclaration_thenEmitsNode() {
-        // Given: EmptyDeclarationSymbolStrategy and tokens for declaration
-        EmptyDeclarationSymbolStrategy emptyStrategy = new EmptyDeclarationSymbolStrategy();
-        assertEquals(SymbolType.SEMICOLON, emptyStrategy.targetSymbol());
+            "Given: 'let x: number;' | When: parsing the declaration | Then: emits a"
+                    + " DeclarationKeywordNode whose value is Nil")
+    void declarationParser_whenNoInitializer_thenValueIsNil() {
+        // Given
+        DeclarationParser parser =
+                new DeclarationParser(
+                        new IdentifierParser(), asExprParser(new NumberLiteralParser()));
+        TokenStream stream = Sources.tokens("let x: number;");
 
-        Token keyTok = new Token(TokenType.LET, "let", pos, pos);
-        IdentifierNode idNode = new IdentifierNode("x", 1, 1);
-        TokenStream stream =
-                new TokenStreamAdapter(List.of(new Token(TokenType.SEMICOLON, ";", pos, pos)), 0);
+        // When
+        Result<IterationStep<DeclarationKeywordNode>> res = parser.parse(stream);
 
-        // When: parsing empty declaration
-        Result<IterationStep<DeclarationKeywordNode>> res =
-                emptyStrategy.parse(
-                        new DeclarationInfo(DeclarationType.LET, DataType.NUMBER, keyTok),
-                        idNode,
-                        stream,
-                        asExprParser(new NumberLiteralParser()));
-
-        // Then: parses successfully with variable name "x"
-        assertTrue(res.isCorrect());
+        // Then
         DeclarationKeywordNode node =
                 ((CorrectResult<IterationStep<DeclarationKeywordNode>>) res).value().value();
         assertEquals("x", node.identifierNode().name());
+        assertEquals(DataType.NUMBER, node.declaredType());
+        assertTrue(node.expressionNode() instanceof NilExpressionNode);
+        assertEquals(new SourceRange(new Position(1, 1), new Position(1, 14)), node.range());
+    }
+
+    @Test
+    @DisplayName(
+            "Given: 'let x: number = 5;' | When: parsing the declaration | Then: emits a"
+                    + " DeclarationKeywordNode with the parsed value")
+    void declarationParser_whenInitializerPresent_thenKeepsTheValue() {
+        // Given
+        DeclarationParser parser =
+                new DeclarationParser(
+                        new IdentifierParser(), asExprParser(new NumberLiteralParser()));
+        TokenStream stream = Sources.tokens("let x: number = 5;");
+
+        // When
+        Result<IterationStep<DeclarationKeywordNode>> res = parser.parse(stream);
+
+        // Then
+        IterationStep<DeclarationKeywordNode> step =
+                ((CorrectResult<IterationStep<DeclarationKeywordNode>>) res).value();
+        assertTrue(step.value().expressionNode() instanceof NumberLiteralNode);
+        assertTrue(((TokenStream) step.next()).isEmpty());
+    }
+
+    @Test
+    @DisplayName(
+            "Given: a declaration missing '=' or ';' | When: parsing it | Then: reports the"
+                    + " unexpected token or the end of file")
+    void declarationParser_whenEndingIsMalformed_thenReportsTheProblem() {
+        // Given
+        DeclarationParser parser =
+                new DeclarationParser(
+                        new IdentifierParser(), asExprParser(new NumberLiteralParser()));
+
+        // When
+        Result<IterationStep<DeclarationKeywordNode>> missingEqual =
+                parser.parse(Sources.tokens("let x: number 5;"));
+        Result<IterationStep<DeclarationKeywordNode>> missingSemicolon =
+                parser.parse(Sources.tokens("let x: number = 5"));
+
+        // Then
+        assertTrue(
+                ((IncorrectResult<IterationStep<DeclarationKeywordNode>>) missingEqual)
+                        .error()
+                        .startsWith("Unexpected token '5'"));
+        assertEquals(
+                "Unexpected end of file",
+                ((IncorrectResult<IterationStep<DeclarationKeywordNode>>) missingSemicolon)
+                        .error());
     }
 
     @Test

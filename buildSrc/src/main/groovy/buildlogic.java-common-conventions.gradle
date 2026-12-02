@@ -94,6 +94,10 @@ tasks.named('build') {
     dependsOn tasks.spotlessApply
 }
 
+tasks.named('spotlessCheck') {
+    mustRunAfter tasks.spotlessApply
+}
+
 checkstyle {
     configFile = file("${project.rootDir}/.checkstyle.xml")
     toolVersion = '10.15.0'
@@ -162,7 +166,6 @@ tasks.withType(com.github.spotbugs.snom.SpotBugsTask).configureEach { task ->
     } else if (mainFilter.exists()) {
         excludeFilter.set(mainFilter)
     }
-    task.ignoreFailures = true
 }
 
 jacocoTestReport {

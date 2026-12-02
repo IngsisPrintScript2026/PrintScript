@@ -71,14 +71,12 @@ public final class OperatorParser implements Parser<ExpressionNode> {
             ExpressionNode left, TokenStream stream, OperatorType opType, int rightBindingPower) {
         return switch (stream.consume()) {
             case CorrectResult<IterationStep<Token>>(IterationStep<Token> opStep) -> {
-                Token opToken = opStep.value();
                 TokenStream nextStream = (TokenStream) opStep.next();
                 yield switch (parseExpression(nextStream, opType.rBindingPower())) {
                     case CorrectResult<IterationStep<ExpressionNode>>(
                             IterationStep<ExpressionNode> rightStep) -> {
                         OperatorNode opNode =
-                                NodeFactory.createOperator(
-                                        opType, left, rightStep.value(), opToken);
+                                NodeFactory.createOperator(opType, left, rightStep.value());
                         yield parseTail(opNode, (TokenStream) rightStep.next(), rightBindingPower);
                     }
                     case IncorrectResult<IterationStep<ExpressionNode>>(String err) ->

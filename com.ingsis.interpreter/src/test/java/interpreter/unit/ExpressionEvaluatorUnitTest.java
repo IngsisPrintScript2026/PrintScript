@@ -30,6 +30,7 @@ import node.expression.literal.DataType;
 import node.expression.operator.OperatorType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import position.SourceRange;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
@@ -37,19 +38,22 @@ import result.Result;
 class ExpressionEvaluatorUnitTest {
 
     private static NumberLiteralNode num(String value) {
-        return new NumberLiteralNode(new BigDecimal(value), 1, 1);
+        return new NumberLiteralNode(new BigDecimal(value), SourceRange.at(1, 1));
     }
 
     private static StringLiteralNode str(String value) {
-        return new StringLiteralNode(value, 1, 1);
+        return new StringLiteralNode(value, SourceRange.at(1, 1));
     }
 
     private static OperatorNode op(OperatorType type, ExpressionNode left, ExpressionNode right) {
-        return new OperatorNode(type, left, right, 1, 1);
+        return new OperatorNode(type, left, right, SourceRange.at(1, 1));
     }
 
     private static CallFunctionNode call(String name, ExpressionNode... args) {
-        return new CallFunctionNode(new IdentifierNode(name, 1, 1), List.of(args), 1, 1);
+        return new CallFunctionNode(
+                new IdentifierNode(name, SourceRange.at(1, 1)),
+                List.of(args),
+                SourceRange.at(1, 1));
     }
 
     private static Object valueOf(Result<Object> result) {
@@ -105,7 +109,8 @@ class ExpressionEvaluatorUnitTest {
 
         // When
         Result<Object> result =
-                evaluator.evaluate(new BooleanLiteralNode(true, 1, 1), new Environment());
+                evaluator.evaluate(
+                        new BooleanLiteralNode(true, SourceRange.at(1, 1)), new Environment());
 
         // Then
         assertEquals(Boolean.TRUE, valueOf(result));
@@ -133,7 +138,8 @@ class ExpressionEvaluatorUnitTest {
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
 
         // When
-        Result<Object> result = evaluator.evaluate(new IdentifierNode("x", 1, 1), env);
+        Result<Object> result =
+                evaluator.evaluate(new IdentifierNode("x", SourceRange.at(1, 1)), env);
 
         // Then
         assertEquals(new BigDecimal("10"), valueOf(result));
@@ -149,7 +155,8 @@ class ExpressionEvaluatorUnitTest {
 
         // When
         Result<Object> result =
-                evaluator.evaluate(new IdentifierNode("ghost", 1, 1), new Environment());
+                evaluator.evaluate(
+                        new IdentifierNode("ghost", SourceRange.at(1, 1)), new Environment());
 
         // Then
         String error = errorOf(result);
@@ -322,7 +329,8 @@ class ExpressionEvaluatorUnitTest {
     void evaluator_whenLeftOperandFails_thenPropagatesError() {
         // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
-        OperatorNode tree = op(OperatorType.PLUS, new IdentifierNode("nope", 1, 1), num("1"));
+        OperatorNode tree =
+                op(OperatorType.PLUS, new IdentifierNode("nope", SourceRange.at(1, 1)), num("1"));
 
         // When
         Result<Object> result = evaluator.evaluate(tree, new Environment());
@@ -338,7 +346,8 @@ class ExpressionEvaluatorUnitTest {
     void evaluator_whenRightOperandFails_thenPropagatesError() {
         // Given
         DefaultExpressionEvaluator evaluator = new DefaultExpressionEvaluator();
-        OperatorNode tree = op(OperatorType.PLUS, num("1"), new IdentifierNode("nope", 1, 1));
+        OperatorNode tree =
+                op(OperatorType.PLUS, num("1"), new IdentifierNode("nope", SourceRange.at(1, 1)));
 
         // When
         Result<Object> result = evaluator.evaluate(tree, new Environment());
@@ -455,7 +464,8 @@ class ExpressionEvaluatorUnitTest {
         // When
         Result<Object> result =
                 evaluator.evaluate(
-                        call("readInput", new IdentifierNode("missing", 1, 1)), new Environment());
+                        call("readInput", new IdentifierNode("missing", SourceRange.at(1, 1))),
+                        new Environment());
 
         // Then
         assertTrue(errorOf(result).contains("missing"));

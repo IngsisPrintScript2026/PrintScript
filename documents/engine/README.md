@@ -2,7 +2,7 @@
 
 ## Descripcion General
 
-El modulo `com.ingsis.engine` es el orquestador principal y punto de entrada ejecutable (*driver / CLI application*) del lenguaje PrintScript. Su funcion es integrar todos los modulos del compilador/interprete en un pipeline unificado, proporcionando tanto una API programatica de alto nivel a traves de la interfaz [`Engine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine/src/main/java/engine/Engine.java) como una aplicacion de linea de comandos completa mediante [`CliEngine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine/src/main/java/engine/CliEngine.java) basada en **Picocli**.
+El modulo `com.ingsis.engine` es el orquestador principal y punto de entrada ejecutable (*driver / CLI application*) del lenguaje PrintScript. Su funcion es integrar todos los modulos del compilador/interprete en un pipeline unificado, proporcionando tanto una API programatica de alto nivel a traves de la interfaz [`Engine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine/src/main/java/engine/Engine.java) como una aplicacion de linea de comandos completa mediante [`CliEngine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.cli/src/main/java/cli/CliEngine.java) basada en **Picocli**.
 
 ---
 
@@ -71,29 +71,29 @@ El modulo organiza cada responsabilidad en un servicio independiente que orquest
 La aplicacion CLI se ejecuta a traves de Gradle:
 
 ```bash
-./gradlew :com.ingsis.engine:run --args="<operacion> [opciones]"
+./gradlew :com.ingsis.cli:run --args="<operacion> [opciones]"
 ```
 
 ### Operaciones Disponibles:
 
 1. **Validacion:**
    ```bash
-   ./gradlew :com.ingsis.engine:run --args="validation -i archivo.ps -v 1.1"
+   ./gradlew :com.ingsis.cli:run --args="validation -i archivo.ps -v 1.1"
    ```
 
 2. **Ejecucion:**
    ```bash
-   ./gradlew :com.ingsis.engine:run --args="execution -i archivo.ps -v 1.1"
+   ./gradlew :com.ingsis.cli:run --args="execution -i archivo.ps -v 1.1"
    ```
 
 3. **Formateo:**
    ```bash
-   ./gradlew :com.ingsis.engine:run --args="formatting -i entrada.ps -c format-rules.yaml -o formateado.ps -v 1.1"
+   ./gradlew :com.ingsis.cli:run --args="formatting -i entrada.ps -c format-rules.yaml -o formateado.ps -v 1.1"
    ```
 
 4. **Analisis Estatico (Linting):**
    ```bash
-   ./gradlew :com.ingsis.engine:run --args="analyzing -i archivo.ps -c sca-rules.yaml -v 1.1"
+   ./gradlew :com.ingsis.cli:run --args="analyzing -i archivo.ps -c sca-rules.yaml -v 1.1"
    ```
 
 5. **Modo REPL Interactivo:**

@@ -8,6 +8,7 @@ import iterator.IterationStep;
 import node.AssignNode;
 import node.ExpressionNode;
 import node.IdentifierNode;
+import node.factory.NodeFactory;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
@@ -69,9 +70,8 @@ public class AssignParser implements StatementParser<AssignNode> {
         if (!semiRes.isCorrect()) {
             return Result.failure(((IncorrectResult<IterationStep<Token>>) semiRes).error());
         }
-        AssignNode node = new AssignNode(idNode, exprStep.value(), idNode.line(), idNode.column());
-        TokenStream postSemi =
-                (TokenStream) ((CorrectResult<IterationStep<Token>>) semiRes).value().next();
-        return Result.success(new IterationStep<>(node, postSemi));
+        IterationStep<Token> semiStep = ((CorrectResult<IterationStep<Token>>) semiRes).value();
+        AssignNode node = NodeFactory.createAssign(idNode, exprStep.value(), semiStep.value());
+        return Result.success(new IterationStep<>(node, (TokenStream) semiStep.next()));
     }
 }

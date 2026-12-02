@@ -34,7 +34,6 @@ public class StringLiteralParser implements Parser<StringLiteralNode> {
                                 || (raw.startsWith("'") && raw.endsWith("'"))
                         ? new String(raw.substring(1, raw.length() - 1).toCharArray())
                         : new String(raw.toCharArray());
-        return new StringLiteralNode(
-                cleanVal, token.startPosition().line(), token.startPosition().column());
+        return new StringLiteralNode(cleanVal, token.range());
     }
 }

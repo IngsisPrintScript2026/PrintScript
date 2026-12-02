@@ -6,8 +6,10 @@ package node;
 
 import java.util.Collections;
 import java.util.List;
+import position.SourceRange;
 
 public record NilExpressionNode() implements ExpressionNode {
+    private static final SourceRange UNKNOWN = new SourceRange(null, null);
 
     @Override
     public List<ExpressionNode> children() {
@@ -20,12 +22,7 @@ public record NilExpressionNode() implements ExpressionNode {
     }
 
     @Override
-    public Integer line() {
-        return -1;
-    }
-
-    @Override
-    public Integer column() {
-        return -1;
+    public SourceRange range() {
+        return UNKNOWN;
     }
 }

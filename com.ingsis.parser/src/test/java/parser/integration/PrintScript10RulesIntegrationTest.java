@@ -21,9 +21,9 @@ import node.expression.literal.DataType;
 import node.expression.operator.OperatorType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import parser.support.Pipeline;
 import parser.support.Sources;
-import pipeline.StatementAction;
-import pipeline.StatementPipeline;
+import parser.support.StatementAction;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
@@ -34,7 +34,7 @@ import version.Version;
 class PrintScript10RulesIntegrationTest {
 
     private static Result<SemanticEnvironment> check(String source) {
-        return new StatementPipeline(Version.V_1_0)
+        return new Pipeline(Version.V_1_0)
                 .run(Sources.tokens(source), new SemanticEnvironment(), StatementAction.NONE);
     }
 

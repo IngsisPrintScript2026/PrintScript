@@ -5,23 +5,19 @@
 package syntactic.parser.root;
 
 import iterator.IterationStep;
-import java.util.Map;
-import java.util.Optional;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 import node.DeclarationKeywordNode;
 import node.ExpressionNode;
 import node.IdentifierNode;
+import node.NilExpressionNode;
 import node.expression.literal.DataType;
+import node.factory.NodeFactory;
+import node.keyword.declaration.DeclarationInfo;
 import node.keyword.declaration.DeclarationType;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
 import syntactic.Parser;
-import syntactic.strategy.AssignmentSymbolStrategy;
-import syntactic.strategy.DeclarationSymbolStrategy;
-import syntactic.strategy.EmptyDeclarationSymbolStrategy;
-import token.SymbolType;
 import token.Token;
 import token.TokenType;
 import tokenstream.TokenStream;
@@ -31,7 +27,6 @@ public class DeclarationParser implements StatementParser<DeclarationKeywordNode
     private final Parser<ExpressionNode> expressionParser;
     private final Predicate<Token> declarationKeywordMatcher;
     private final Predicate<Token> literalMatcher;
-    private final Map<SymbolType, DeclarationSymbolStrategy> symbolStrategies;
 
     public DeclarationParser(
             Parser<IdentifierNode> identifierParser,
@@ -42,11 +37,6 @@ public class DeclarationParser implements StatementParser<DeclarationKeywordNode
         this.expressionParser = expressionParser;
         this.declarationKeywordMatcher = declarationKeywordMatcher;
         this.literalMatcher = literalMatcher;
-        this.symbolStrategies =
-                java.util.stream.Stream.of(
-                                new AssignmentSymbolStrategy(),
-                                new EmptyDeclarationSymbolStrategy())
-                        .collect(Collectors.toMap(DeclarationSymbolStrategy::targetSymbol, s -> s));
     }
 
     public DeclarationParser(
@@ -106,29 +96,47 @@ public class DeclarationParser implements StatementParser<DeclarationKeywordNode
                         DataType.fromTokenType(typeStep.value().type())
                                 .or(() -> DataType.fromKeyword(typeStep.value().value()))
                                 .orElse(null);
-                node.keyword.declaration.DeclarationInfo info =
-                        new node.keyword.declaration.DeclarationInfo(
-                                declType, declaredType, keywordToken);
-                yield parseStrategy(info, identifier, (TokenStream) typeStep.next());
+                DeclarationInfo info = new DeclarationInfo(declType, declaredType, keywordToken);
+                yield parseEnding(info, identifier, (TokenStream) typeStep.next());
             }
             case IncorrectResult<IterationStep<Token>>(String err) -> Result.failure(err);
         };
     }
 
-    private Result<IterationStep<DeclarationKeywordNode>> parseStrategy(
-            node.keyword.declaration.DeclarationInfo info,
+    private Result<IterationStep<DeclarationKeywordNode>> parseEnding(
+            DeclarationInfo info, IdentifierNode identifier, TokenStream stream) {
+        return switch (parseInitializer(stream)) {
+            case CorrectResult<IterationStep<ExpressionNode>>(var initializer) ->
+                    expectSemicolon(info, identifier, initializer);
+            case IncorrectResult<IterationStep<ExpressionNode>>(String err) -> Result.failure(err);
+        };
+    }
+
+    private Result<IterationStep<ExpressionNode>> parseInitializer(TokenStream stream) {
+        return switch (stream.consume(TokenType.EQUAL)) {
+            case CorrectResult<IterationStep<Token>>(var equalStep) ->
+                    expressionParser.parse((TokenStream) equalStep.next());
+            case IncorrectResult<IterationStep<Token>> noEqual ->
+                    Result.success(new IterationStep<>(new NilExpressionNode(), stream));
+        };
+    }
+
+    private Result<IterationStep<DeclarationKeywordNode>> expectSemicolon(
+            DeclarationInfo info,
             IdentifierNode identifier,
-            TokenStream stream) {
-        Result<Token> peekResult = stream.peek(0);
-        if (!peekResult.isCorrect()) {
-            return Result.failure("Unexpected end of file");
-        }
-        Token peekToken = ((CorrectResult<Token>) peekResult).value();
-        Optional<SymbolType> symbolOpt = SymbolType.fromToken(peekToken);
-        if (symbolOpt.isPresent() && symbolStrategies.containsKey(symbolOpt.get())) {
-            DeclarationSymbolStrategy strategy = symbolStrategies.get(symbolOpt.get());
-            return strategy.parse(info, identifier, stream, expressionParser);
-        }
-        return Result.failure("Unexpected token '" + peekToken.value() + "' " + peekToken.range());
+            IterationStep<ExpressionNode> initializer) {
+        TokenStream afterInitializer = (TokenStream) initializer.next();
+        return switch (afterInitializer.consume(TokenType.SEMICOLON)) {
+            case CorrectResult<IterationStep<Token>>(var semiStep) ->
+                    Result.success(
+                            new IterationStep<>(
+                                    NodeFactory.createDeclaration(
+                                            info,
+                                            identifier,
+                                            initializer.value(),
+                                            semiStep.value()),
+                                    (TokenStream) semiStep.next()));
+            case IncorrectResult<IterationStep<Token>>(String err) -> Result.failure(err);
+        };
     }
 }

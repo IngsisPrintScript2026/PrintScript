@@ -10,8 +10,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-BIN="$ROOT/com.ingsis.engine/build/install/com.ingsis.engine/bin/com.ingsis.engine"
-STAMP="$ROOT/com.ingsis.engine/build/install/com.ingsis.engine/lib"
+BIN="$ROOT/com.ingsis.cli/build/install/com.ingsis.cli/bin/com.ingsis.cli"
+STAMP="$ROOT/com.ingsis.cli/build/install/com.ingsis.cli/lib"
 
 usage() {
     sed -n '4,9p' "$0" | sed 's/^# \{0,1\}//'
@@ -23,7 +23,7 @@ build_if_needed() {
     if [[ ! -x "$BIN" ]] || [[ -n "$(find "$ROOT" -path '*/build' -prune -o -path '*/.gradle' -prune -o \
         \( -name '*.java' -o -name '*.gradle' -o -name '*.groovy' \) -newer "$STAMP" -print -quit)" ]]; then
         echo "[run.sh] Compilando la CLI (installDist)..." >&2
-        (cd "$ROOT" && ./gradlew :com.ingsis.engine:installDist -q)
+        (cd "$ROOT" && ./gradlew :com.ingsis.cli:installDist -q)
         touch "$STAMP"
     fi
 }

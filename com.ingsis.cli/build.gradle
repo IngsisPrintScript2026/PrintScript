@@ -1,0 +1,58 @@
+plugins {
+    id 'buildlogic.java-application-conventions'
+}
+
+application {
+    mainClass = 'cli.CliEngine'
+}
+
+run {
+    standardInput = System.in
+    workingDir = rootProject.projectDir
+}
+
+dependencies {
+    implementation project(':com.ingsis.engine')
+}
+
+// La CLI es solo el entrypoint: los consumidores (TCK, engine-service) usan com.ingsis.engine.
+tasks.withType(PublishToMavenRepository).configureEach {
+    enabled = false
+}
+
+sourceSets {
+    containerTest {
+        java.srcDir 'src/containerTest/java'
+    }
+}
+
+configurations {
+    containerTestImplementation.extendsFrom testImplementation
+    containerTestRuntimeOnly.extendsFrom testRuntimeOnly
+}
+
+dependencies {
+    containerTestImplementation 'org.testcontainers:testcontainers:2.0.5'
+    containerTestImplementation 'org.testcontainers:testcontainers-junit-jupiter:2.0.5'
+    containerTestRuntimeOnly 'org.slf4j:slf4j-simple:2.0.17'
+}
+
+tasks.register('containerTest', Test) {
+    description = 'Runs the installed CLI distribution inside a Docker container.'
+    group = 'verification'
+    testClassesDirs = sourceSets.containerTest.output.classesDirs
+    classpath = sourceSets.containerTest.runtimeClasspath
+    useJUnitPlatform()
+    dependsOn tasks.named('installDist')
+    def distDir = layout.buildDirectory.dir("install/${project.name}")
+    inputs.dir(distDir)
+    systemProperty 'printscript.dist', distDir.get().asFile.absolutePath
+    shouldRunAfter tasks.named('test')
+    jacoco {
+        enabled = false
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('containerTest')
+}

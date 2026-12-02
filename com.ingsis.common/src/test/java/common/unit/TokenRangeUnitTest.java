@@ -5,7 +5,6 @@
 package common.unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -64,20 +63,5 @@ class TokenRangeUnitTest {
         assertEquals(-1, token.line());
         assertEquals(-1, token.column());
         assertEquals("at an unknown position", rangeText);
-    }
-
-    @Test
-    @DisplayName(
-            "Given: a regular token | When: asking whether it is the null token | Then: returns"
-                    + " false")
-    void token_whenRegularToken_thenIsNotNull() {
-        // Given
-        Token token = new Token(TokenType.IDENTIFIER, "x", new Position(1, 1));
-
-        // When
-        boolean isNull = token.isNull();
-
-        // Then
-        assertFalse(isNull);
     }
 }

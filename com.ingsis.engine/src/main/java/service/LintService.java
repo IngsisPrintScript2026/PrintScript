@@ -8,7 +8,6 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import node.Node;
-import pipeline.StatementPipeline;
 import progress.ProgressListener;
 import result.CorrectResult;
 import result.IncorrectResult;
@@ -41,14 +40,13 @@ public class LintService {
     public Result<String> analyzeWithSca(Version version, InputStream in, Sca scaAnalyzer) {
         try {
             List<String> violations = new ArrayList<>();
-            Result<SemanticEnvironment> res =
-                    new StatementPipeline(version)
-                            .run(
-                                    SourceStreams.tokens(in, progress),
-                                    new SemanticEnvironment(),
-                                    (statement, env) ->
-                                            collect(scaAnalyzer, statement, env, violations));
-            if (res instanceof IncorrectResult<SemanticEnvironment>(String err)) {
+            SemanticEnvironment[] env = new SemanticEnvironment[] {new SemanticEnvironment()};
+            Result<Void> res =
+                    StatementPipeline.forEach(
+                            new StatementPipeline(version, progress)
+                                    .statements(in, env[0], updated -> env[0] = updated),
+                            statement -> collect(scaAnalyzer, statement, env[0], violations));
+            if (res instanceof IncorrectResult<Void>(String err)) {
                 return Result.failure(err);
             }
             return report(violations);

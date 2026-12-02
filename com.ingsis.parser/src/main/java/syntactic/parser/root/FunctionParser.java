@@ -10,15 +10,14 @@ import node.CallFunctionNode;
 import node.ExpressionNode;
 import node.IdentifierNode;
 import node.factory.NodeFactory;
-import position.Position;
+import position.SourceRange;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
 import syntactic.Parser;
 import syntactic.util.ArgumentsParserUtils;
+import syntactic.util.TokenSpans;
 import token.SymbolType;
-import token.Token;
-import token.TokenType;
 import tokenstream.TokenStream;
 
 public class FunctionParser implements Parser<CallFunctionNode> {
@@ -59,19 +58,16 @@ public class FunctionParser implements Parser<CallFunctionNode> {
 
         IterationStep<List<ExpressionNode>> argsStep =
                 ((CorrectResult<IterationStep<List<ExpressionNode>>>) argsResult).value();
-        return createCallNode(idNode, argsStep.value(), (TokenStream) argsStep.next());
+        return createCallNode(idNode, argsStep.value(), stream, (TokenStream) argsStep.next());
     }
 
     private Result<IterationStep<CallFunctionNode>> createCallNode(
-            IdentifierNode idNode, List<ExpressionNode> args, TokenStream nextStream) {
-
-        Token token =
-                new Token(
-                        TokenType.IDENTIFIER,
-                        idNode.name(),
-                        new Position(idNode.line(), idNode.column()));
-
-        CallFunctionNode callNode = NodeFactory.createCall(idNode.name(), args, token);
-        return Result.success(new IterationStep<>(callNode, nextStream));
+            IdentifierNode idNode,
+            List<ExpressionNode> args,
+            TokenStream beforeArgs,
+            TokenStream afterArgs) {
+        SourceRange range = TokenSpans.from(idNode.range().start(), beforeArgs, afterArgs);
+        CallFunctionNode callNode = NodeFactory.createCall(idNode, args, range);
+        return Result.success(new IterationStep<>(callNode, afterArgs));
     }
 }

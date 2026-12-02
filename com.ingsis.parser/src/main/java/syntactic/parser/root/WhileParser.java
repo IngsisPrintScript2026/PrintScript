@@ -10,11 +10,13 @@ import node.ExpressionNode;
 import node.StatementNode;
 import node.WhileKeywordNode;
 import node.factory.NodeFactory;
+import position.SourceRange;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
 import syntactic.Parser;
 import syntactic.util.BlockParserUtils;
+import syntactic.util.TokenSpans;
 import token.SymbolType;
 import token.Token;
 import token.TokenType;
@@ -73,8 +75,10 @@ public class WhileParser implements StatementParser<WhileKeywordNode> {
                 instanceof CorrectResult<IterationStep<List<StatementNode>>>(var blockStep))) {
             return failure(blockRes);
         }
-        WhileKeywordNode node = NodeFactory.createWhile(condition, blockStep.value(), whileToken);
-        return Result.success(new IterationStep<>(node, blockStep.next()));
+        TokenStream afterBody = (TokenStream) blockStep.next();
+        SourceRange range = TokenSpans.from(whileToken.startPosition(), stream, afterBody);
+        WhileKeywordNode node = NodeFactory.createWhile(condition, blockStep.value(), range);
+        return Result.success(new IterationStep<>(node, afterBody));
     }
 
     private static <T> Result<IterationStep<WhileKeywordNode>> failure(Result<T> result) {

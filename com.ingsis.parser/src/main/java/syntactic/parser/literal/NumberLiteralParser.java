@@ -22,10 +22,7 @@ public class NumberLiteralParser implements Parser<NumberLiteralNode> {
             case CorrectResult<IterationStep<Token>>(IterationStep<Token> step) -> {
                 Token token = step.value();
                 NumberLiteralNode node =
-                        new NumberLiteralNode(
-                                new BigDecimal(token.value()),
-                                token.startPosition().line(),
-                                token.startPosition().column());
+                        new NumberLiteralNode(new BigDecimal(token.value()), token.range());
                 yield Result.success(new IterationStep<>(node, (TokenStream) step.next()));
             }
             default -> Result.failure("Expected number literal token");

@@ -5,9 +5,9 @@
 package node;
 
 import java.util.List;
+import position.SourceRange;
 
-public record ProgramNode(List<StatementNode> statements, Integer line, Integer column)
-        implements Node {
+public record ProgramNode(List<StatementNode> statements, SourceRange range) implements Node {
 
     public ProgramNode {
         statements = List.copyOf(statements);

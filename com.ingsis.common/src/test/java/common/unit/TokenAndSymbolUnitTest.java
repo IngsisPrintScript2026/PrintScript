@@ -43,7 +43,6 @@ class TokenAndSymbolUnitTest {
         assertEquals(p2, tok.endPosition());
         assertEquals(1, line);
         assertEquals(1, col);
-        assertFalse(tok.isNull());
 
         // When: created with null position
         Token tok2 = new Token(TokenType.IDENTIFIER, "foo", null);

@@ -28,8 +28,4 @@ public interface TokenInterface {
         return new SourceRange(
                 startPosition(), endPosition() != null ? endPosition() : startPosition());
     }
-
-    default boolean isNull() {
-        return false;
-    }
 }

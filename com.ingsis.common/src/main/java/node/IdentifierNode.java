@@ -6,15 +6,9 @@ package node;
 
 import java.util.Collections;
 import java.util.List;
-import position.Position;
 import position.SourceRange;
 
-public record IdentifierNode(String name, Integer line, Integer column) implements ExpressionNode {
-
-    @Override
-    public SourceRange range() {
-        return SourceRange.spanning(new Position(line, column), name);
-    }
+public record IdentifierNode(String name, SourceRange range) implements ExpressionNode {
 
     @Override
     public List<ExpressionNode> children() {

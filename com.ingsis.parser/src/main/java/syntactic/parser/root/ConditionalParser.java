@@ -9,15 +9,14 @@ import java.util.List;
 import node.ExpressionNode;
 import node.IfKeywordNode;
 import node.StatementNode;
+import node.factory.NodeFactory;
+import position.SourceRange;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
 import syntactic.Parser;
-import syntactic.strategy.ConditionalBlock;
-import syntactic.strategy.ConditionalElseStrategy;
-import syntactic.strategy.WithElseStrategy;
-import syntactic.strategy.WithoutElseStrategy;
 import syntactic.util.BlockParserUtils;
+import syntactic.util.TokenSpans;
 import token.SymbolType;
 import token.Token;
 import token.TokenType;
@@ -27,23 +26,11 @@ import tokenstream.rules.TokenMatchers;
 public class ConditionalParser implements StatementParser<IfKeywordNode> {
     private final Parser<ExpressionNode> conditionParser;
     private final Parser<StatementNode> statementParser;
-    private final List<ConditionalElseStrategy> elseStrategies;
-
-    public ConditionalParser(
-            Parser<ExpressionNode> conditionParser,
-            Parser<StatementNode> statementParser,
-            List<ConditionalElseStrategy> elseStrategies) {
-        this.conditionParser = conditionParser;
-        this.statementParser = statementParser;
-        this.elseStrategies = elseStrategies;
-    }
 
     public ConditionalParser(
             Parser<ExpressionNode> conditionParser, Parser<StatementNode> statementParser) {
-        this(
-                conditionParser,
-                statementParser,
-                List.of(new WithElseStrategy(), new WithoutElseStrategy()));
+        this.conditionParser = conditionParser;
+        this.statementParser = statementParser;
     }
 
     @Override
@@ -94,28 +81,43 @@ public class ConditionalParser implements StatementParser<IfKeywordNode> {
 
     private Result<IterationStep<IfKeywordNode>> parseThenBody(
             Token ifToken, ExpressionNode condition, TokenStream stream) {
-        Result<IterationStep<List<StatementNode>>> blockResult =
-                BlockParserUtils.parseBlock(
-                        stream, statementParser, SymbolType.LBRACE, SymbolType.RBRACE);
-
-        if (!blockResult.isCorrect()) {
-            return Result.failure(
-                    ((IncorrectResult<IterationStep<List<StatementNode>>>) blockResult).error());
-        }
-
-        IterationStep<List<StatementNode>> blockStep =
-                ((CorrectResult<IterationStep<List<StatementNode>>>) blockResult).value();
-        ConditionalBlock block = new ConditionalBlock(ifToken, condition, blockStep.value());
-        return parseElse(block, (TokenStream) blockStep.next());
+        return switch (parseBlock(stream)) {
+            case CorrectResult<IterationStep<List<StatementNode>>>(var thenStep) ->
+                    parseElse(ifToken, condition, stream, thenStep);
+            case IncorrectResult<IterationStep<List<StatementNode>>>(String err) ->
+                    Result.failure(err);
+        };
     }
 
     private Result<IterationStep<IfKeywordNode>> parseElse(
-            ConditionalBlock block, TokenStream stream) {
-        for (ConditionalElseStrategy strategy : elseStrategies) {
-            if (strategy.matches(stream)) {
-                return strategy.parseElse(block, stream, statementParser);
+            Token ifToken,
+            ExpressionNode condition,
+            TokenStream beforeThen,
+            IterationStep<List<StatementNode>> thenStep) {
+        return switch (parseOptionalElse((TokenStream) thenStep.next())) {
+            case CorrectResult<IterationStep<List<StatementNode>>>(var elseStep) -> {
+                TokenStream afterIf = (TokenStream) elseStep.next();
+                SourceRange range = TokenSpans.from(ifToken.startPosition(), beforeThen, afterIf);
+                IfKeywordNode ifNode =
+                        NodeFactory.createIf(condition, thenStep.value(), elseStep.value(), range);
+                yield Result.success(new IterationStep<>(ifNode, afterIf));
             }
-        }
-        return Result.failure("Unexpected error resolving else strategy");
+            case IncorrectResult<IterationStep<List<StatementNode>>>(String err) ->
+                    Result.failure(err);
+        };
+    }
+
+    private Result<IterationStep<List<StatementNode>>> parseOptionalElse(TokenStream stream) {
+        return switch (stream.consume(TokenType.ELSE)) {
+            case CorrectResult<IterationStep<Token>>(var elseStep) ->
+                    parseBlock((TokenStream) elseStep.next());
+            case IncorrectResult<IterationStep<Token>> noElse ->
+                    Result.success(new IterationStep<>(List.of(), stream));
+        };
+    }
+
+    private Result<IterationStep<List<StatementNode>>> parseBlock(TokenStream stream) {
+        return BlockParserUtils.parseBlock(
+                stream, statementParser, SymbolType.LBRACE, SymbolType.RBRACE);
     }
 }

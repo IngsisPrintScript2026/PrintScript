@@ -877,11 +877,11 @@ Comportamiento:
 
 ```bash
 # 1) Vía Gradle (desarrollo)
-./gradlew :com.ingsis.engine:run --args="Execution -v 1.0 -i samples/exec/v10_ejemplo1.ps"
+./gradlew :com.ingsis.cli:run --args="Execution -v 1.0 -i samples/exec/v10_ejemplo1.ps"
 
 # 2) Distribución instalada (lo que usaría un usuario)
-./gradlew :com.ingsis.engine:installDist
-./com.ingsis.engine/build/install/com.ingsis.engine/bin/com.ingsis.engine exec -v 1.1 -i prog.ps
+./gradlew :com.ingsis.cli:installDist
+./com.ingsis.cli/build/install/com.ingsis.cli/bin/com.ingsis.cli exec -v 1.1 -i prog.ps
 
 # 3) Atajo run.sh
 ./run.sh exec 1.0 samples/exec/v10_ejemplo1.ps
@@ -902,7 +902,7 @@ armado) y `lib/` (todos los jars). La task `run` está configurada con `standard
 ```
 - **Recompila solo si hace falta**: compara con `find -newer` si algún `.java`, `.gradle` o
   `.groovy` es más nuevo que la carpeta `lib/` de la distribución; si sí, corre
-  `./gradlew :com.ingsis.engine:installDist -q` y toca el "stamp".
+  `./gradlew :com.ingsis.cli:installDist -q` y toca el "stamp".
 - Valida que existan los archivos, arma los argumentos (siempre con `--no-progress`) y hace `exec`
   del binario (reemplaza el proceso, así el exit code es el de la CLI).
 - `set -euo pipefail`: corta ante cualquier error.
@@ -982,7 +982,7 @@ Por qué convention plugins (y no `subprojects { }` en el root ni copiar y pegar
   (`org.example:com.ingsis.<módulo>:<versión>`).
 
 ### 10.4 El `build.gradle` del engine
-- `application { mainClass = 'engine.CliEngine' }`.
+- `application { mainClass = 'cli.CliEngine' }`.
 - **Source set extra `containerTest`** (`src/containerTest/java`) con sus propias configuraciones que
   extienden las de test, más Testcontainers 2.0.5.
 - Task `containerTest` (tipo `Test`): depende de `installDist`, le pasa la ruta de la distribución
@@ -1136,7 +1136,7 @@ src/containerTest/java/engine/container/   (engine) la distribución instalada c
 
 ### 13.5 Container tests (Testcontainers)
 - Levantan `eclipse-temurin:21-jre`, copian la distribución de `installDist` a `/app` y ejecutan
-  `sh /app/bin/com.ingsis.engine …` con un archivo como stdin y variables de entorno
+  `sh /app/bin/com.ingsis.cli …` con un archivo como stdin y variables de entorno
   (`GREETING`, `RETRIES`) para probar `readEnv`.
 - Es **caja negra**: prueba lo que realmente se entrega (scripts de arranque, classpath, encoding),
   aislado de la máquina del dev (sin IDE, sin Gradle, sin variables locales).
@@ -1616,12 +1616,12 @@ nodos para switches exhaustivos.
 ./gradlew spotlessCheck              # verificar formato
 ./gradlew checkstyleMain pmdMain spotbugsMain
 ./gradlew jacocoRootReport           # cobertura agregada → build/reports/jacoco-aggregate/html/index.html
-./gradlew :com.ingsis.engine:containerTest   # requiere Docker
+./gradlew :com.ingsis.cli:containerTest   # requiere Docker
 ./gradlew :com.ingsis.lexer:test --tests '*LexerUnitTest'   # un test puntual
 
 # CLI
-./gradlew :com.ingsis.engine:installDist
-B=./com.ingsis.engine/build/install/com.ingsis.engine/bin/com.ingsis.engine
+./gradlew :com.ingsis.cli:installDist
+B=./com.ingsis.cli/build/install/com.ingsis.cli/bin/com.ingsis.cli
 $B Execution  -v 1.0 -i prog.ps
 $B Validation -v 1.1 -i prog.ps
 $B Formatting -v 1.1 -i prog.ps -c reglas.yaml [-o salida.ps]

@@ -29,6 +29,7 @@ import node.keyword.declaration.DeclarationType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import position.Position;
+import position.SourceRange;
 import token.Token;
 import token.TokenType;
 
@@ -60,15 +61,18 @@ class NodePatternMatchingIntegrationTest {
         // Given: one instance of every node kind
         Token tok = new Token(TokenType.IDENTIFIER, "test", new Position(1, 1));
         IdentifierNode id = NodeFactory.createIdentifier(tok);
-        NumberLiteralNode num = new NumberLiteralNode(BigDecimal.TEN, 1, 1);
+        NumberLiteralNode num = new NumberLiteralNode(BigDecimal.TEN, SourceRange.at(1, 1));
         DeclarationKeywordNode decl =
                 NodeFactory.createDeclaration(
-                        new DeclarationInfo(DeclarationType.LET, DataType.NUMBER, tok), id, num);
+                        new DeclarationInfo(DeclarationType.LET, DataType.NUMBER, tok),
+                        id,
+                        num,
+                        tok);
         AssignNode assign = NodeFactory.createAssign(id, num, tok);
-        CallFunctionNode call = NodeFactory.createCall("print", List.of(num), tok);
-        IfKeywordNode ifNode = NodeFactory.createIf(num, List.of(), List.of(), tok);
-        WhileKeywordNode whileNode = NodeFactory.createWhile(num, List.of(), tok);
-        OperatorNode op = NodeFactory.createOperator(OperatorType.PLUS, num, num, tok);
+        CallFunctionNode call = NodeFactory.createCall(id, List.of(num), id.range());
+        IfKeywordNode ifNode = NodeFactory.createIf(num, List.of(), List.of(), id.range());
+        WhileKeywordNode whileNode = NodeFactory.createWhile(num, List.of(), id.range());
+        OperatorNode op = NodeFactory.createOperator(OperatorType.PLUS, num, num);
         ProgramNode prog = NodeFactory.createProgram(List.of(decl));
 
         // When / Then: the exhaustive switch dispatches each node to its case
@@ -81,8 +85,8 @@ class NodePatternMatchingIntegrationTest {
         assertEquals("id", tag(id));
         assertEquals("op", tag(op));
         assertEquals("number", tag(num));
-        assertEquals("string", tag(new StringLiteralNode("s", 1, 1)));
-        assertEquals("boolean", tag(new BooleanLiteralNode(true, 1, 1)));
+        assertEquals("string", tag(new StringLiteralNode("s", SourceRange.at(1, 1))));
+        assertEquals("boolean", tag(new BooleanLiteralNode(true, SourceRange.at(1, 1))));
         assertEquals("nil", tag(new NilExpressionNode()));
     }
 
@@ -95,20 +99,18 @@ class NodePatternMatchingIntegrationTest {
         Node node =
                 new OperatorNode(
                         OperatorType.PLUS,
-                        new NumberLiteralNode(BigDecimal.ONE, 1, 1),
-                        new NumberLiteralNode(BigDecimal.TWO, 1, 5),
-                        1,
-                        3);
+                        new NumberLiteralNode(BigDecimal.ONE, SourceRange.at(1, 1)),
+                        new NumberLiteralNode(BigDecimal.TWO, SourceRange.at(1, 5)),
+                        SourceRange.at(1, 3));
 
         // When: matching with a nested record pattern
         String result =
                 switch (node) {
                     case OperatorNode(
                                     OperatorType type,
-                                    NumberLiteralNode(BigDecimal l, var ll, var lc),
-                                    NumberLiteralNode(BigDecimal r, var rl, var rc),
-                                    var line,
-                                    var column) ->
+                                    NumberLiteralNode(BigDecimal l, var leftRange),
+                                    NumberLiteralNode(BigDecimal r, var rightRange),
+                                    var range) ->
                             l + " " + type.symbol() + " " + r;
                     default -> "other";
                 };

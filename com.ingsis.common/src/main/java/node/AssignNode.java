@@ -5,9 +5,10 @@
 package node;
 
 import java.util.List;
+import position.SourceRange;
 
 public record AssignNode(
-        IdentifierNode identifierNode, ExpressionNode expressionNode, Integer line, Integer column)
+        IdentifierNode identifierNode, ExpressionNode expressionNode, SourceRange range)
         implements StatementNode {
 
     @Override

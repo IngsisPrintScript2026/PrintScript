@@ -6,7 +6,6 @@ package formatter.unit;
 
 import static formatter.fake.FakeTokens.token;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import formatter.FormatContext;
@@ -18,8 +17,6 @@ import formatter.rule.FormattingRule;
 import formatter.support.FormatContextBuilder;
 import java.io.StringWriter;
 import java.util.List;
-import node.IdentifierNode;
-import node.ProgramNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import result.CorrectResult;
@@ -246,22 +243,5 @@ class TokenStreamFormatterUnitTest {
 
         // Then
         assertEquals("println(1);\n\n\nx", output);
-    }
-
-    @Test
-    @DisplayName(
-            "Given: the streaming formatter | When: asked to format an AST program or node | Then:"
-                    + " fails because it only formats token streams")
-    void formatter_whenFormattingAst_thenReturnsFailure() {
-        // Given
-        TokenStreamFormatter formatter = new TokenStreamFormatter();
-
-        // When
-        Result<String> program = formatter.format(new ProgramNode(List.of(), 1, 1));
-        Result<String> node = formatter.formatNode(new IdentifierNode("x", 1, 1));
-
-        // Then
-        assertFalse(program.isCorrect());
-        assertFalse(node.isCorrect());
     }
 }

@@ -5,8 +5,6 @@
 package token;
 
 public enum TokenType {
-    NONE,
-    NULL,
     IDENTIFIER,
     NUMBER_LITERAL,
     STRING_LITERAL,

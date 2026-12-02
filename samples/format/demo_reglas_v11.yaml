@@ -1,0 +1,11 @@
+enforce-spacing-before-colon-in-declaration: false
+
+enforce-spacing-after-colon-in-declaration: true
+
+enforce-spacing-around-equals: true
+
+line-breaks-before-println: 1
+
+indent-inside-if: 4
+
+if-brace-same-line: true

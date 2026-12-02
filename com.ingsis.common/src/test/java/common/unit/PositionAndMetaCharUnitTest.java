@@ -19,7 +19,6 @@ import position.Position;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
-import state.State;
 import version.Version;
 
 class PositionAndMetaCharUnitTest {
@@ -88,21 +87,6 @@ class PositionAndMetaCharUnitTest {
         assertEquals("1.2", v12.label());
         assertThrows(IllegalArgumentException.class, () -> Version.fromString(null));
         assertThrows(IllegalArgumentException.class, () -> Version.fromString("2.0"));
-    }
-
-    @Test
-    @DisplayName("Given: State | When: inspecting state enum | Then: contains expected enum values")
-    void state_whenAccessingValues_thenContainsExpectedStates() {
-        // Given: State enum values
-        // When: retrieving by name
-        State invalid = State.valueOf("INVALID");
-        State prefix = State.valueOf("PREFIX");
-        State complete = State.valueOf("COMPLETE");
-
-        // Then: values match enum constants
-        assertEquals(State.INVALID, invalid);
-        assertEquals(State.PREFIX, prefix);
-        assertEquals(State.COMPLETE, complete);
     }
 
     @Test

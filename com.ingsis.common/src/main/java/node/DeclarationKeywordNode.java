@@ -7,14 +7,14 @@ package node;
 import java.util.List;
 import node.expression.literal.DataType;
 import node.keyword.declaration.DeclarationType;
+import position.SourceRange;
 
 public record DeclarationKeywordNode(
         DeclarationType declarationType,
         IdentifierNode identifierNode,
         ExpressionNode expressionNode,
         DataType declaredType,
-        Integer line,
-        Integer column)
+        SourceRange range)
         implements StatementNode {
 
     public DataType dataType() {

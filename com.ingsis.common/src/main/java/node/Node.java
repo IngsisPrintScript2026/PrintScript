@@ -9,15 +9,19 @@ import position.Position;
 import position.SourceRange;
 
 public sealed interface Node permits ProgramNode, StatementNode {
-    Integer line();
-
-    Integer column();
+    SourceRange range();
 
     String symbol();
 
     List<? extends Node> children();
 
-    default SourceRange range() {
-        return SourceRange.at(new Position(line(), column()));
+    default Integer line() {
+        Position start = range().start();
+        return start != null ? start.line() : -1;
+    }
+
+    default Integer column() {
+        Position start = range().start();
+        return start != null ? start.column() : -1;
     }
 }

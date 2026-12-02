@@ -21,10 +21,7 @@ public class BooleanLiteralParser implements Parser<BooleanLiteralNode> {
             case CorrectResult<IterationStep<Token>>(IterationStep<Token> step) -> {
                 Token token = step.value();
                 BooleanLiteralNode node =
-                        new BooleanLiteralNode(
-                                Boolean.parseBoolean(token.value()),
-                                token.startPosition().line(),
-                                token.startPosition().column());
+                        new BooleanLiteralNode(Boolean.parseBoolean(token.value()), token.range());
                 yield Result.success(new IterationStep<>(node, (TokenStream) step.next()));
             }
             default -> Result.failure("Expected boolean literal token");

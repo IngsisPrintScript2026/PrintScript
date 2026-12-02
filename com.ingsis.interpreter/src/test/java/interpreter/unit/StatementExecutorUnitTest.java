@@ -35,6 +35,7 @@ import node.expression.literal.DataType;
 import node.keyword.declaration.DeclarationType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import position.SourceRange;
 import result.IncorrectResult;
 import result.Result;
 
@@ -42,32 +43,41 @@ class StatementExecutorUnitTest {
 
     private static DeclarationKeywordNode declare(
             DeclarationType kind, String name, ExpressionNode value, DataType type) {
-        return new DeclarationKeywordNode(kind, new IdentifierNode(name, 1, 1), value, type, 1, 1);
+        return new DeclarationKeywordNode(
+                kind,
+                new IdentifierNode(name, SourceRange.at(1, 1)),
+                value,
+                type,
+                SourceRange.at(1, 1));
     }
 
     private static AssignNode assign(String name, ExpressionNode value) {
-        return new AssignNode(new IdentifierNode(name, 1, 1), value, 1, 1);
+        return new AssignNode(
+                new IdentifierNode(name, SourceRange.at(1, 1)), value, SourceRange.at(1, 1));
     }
 
     private static CallFunctionNode call(String name, ExpressionNode... args) {
-        return new CallFunctionNode(new IdentifierNode(name, 1, 1), List.of(args), 1, 1);
+        return new CallFunctionNode(
+                new IdentifierNode(name, SourceRange.at(1, 1)),
+                List.of(args),
+                SourceRange.at(1, 1));
     }
 
     private static CallFunctionNode println(String text) {
-        return call("println", new StringLiteralNode(text, 1, 1));
+        return call("println", new StringLiteralNode(text, SourceRange.at(1, 1)));
     }
 
     private static IfKeywordNode ifNode(
             ExpressionNode condition, List<StatementNode> thenBody, List<StatementNode> elseBody) {
-        return new IfKeywordNode(condition, thenBody, elseBody, 1, 1);
+        return new IfKeywordNode(condition, thenBody, elseBody, SourceRange.at(1, 1));
     }
 
     private static WhileKeywordNode whileNode(ExpressionNode condition, List<StatementNode> body) {
-        return new WhileKeywordNode(condition, body, 1, 1);
+        return new WhileKeywordNode(condition, body, SourceRange.at(1, 1));
     }
 
     private static NumberLiteralNode num(String value) {
-        return new NumberLiteralNode(new BigDecimal(value), 1, 1);
+        return new NumberLiteralNode(new BigDecimal(value), SourceRange.at(1, 1));
     }
 
     private static DefaultStatementExecutor stubbed(StubExpressionEvaluator evaluator) {
@@ -135,7 +145,7 @@ class StatementExecutorUnitTest {
                         declare(
                                 DeclarationType.CONST,
                                 "c",
-                                new StringLiteralNode("v", 1, 1),
+                                new StringLiteralNode("v", SourceRange.at(1, 1)),
                                 DataType.STRING),
                         env);
 
@@ -229,7 +239,8 @@ class StatementExecutorUnitTest {
         StubExpressionEvaluator evaluator = new StubExpressionEvaluator(Result.success(true));
 
         // When
-        stubbed(evaluator).execute(assign("b", new BooleanLiteralNode(true, 1, 1)), env);
+        stubbed(evaluator)
+                .execute(assign("b", new BooleanLiteralNode(true, SourceRange.at(1, 1))), env);
 
         // Then
         assertEquals(List.of(DataType.BOOLEAN), evaluator.targetTypes());
@@ -296,7 +307,7 @@ class StatementExecutorUnitTest {
         SpyOutput output = new SpyOutput();
         IfKeywordNode statement =
                 ifNode(
-                        new BooleanLiteralNode(true, 1, 1),
+                        new BooleanLiteralNode(true, SourceRange.at(1, 1)),
                         List.of(println("then")),
                         List.of(println("else")));
 
@@ -316,7 +327,7 @@ class StatementExecutorUnitTest {
         SpyOutput output = new SpyOutput();
         IfKeywordNode statement =
                 ifNode(
-                        new BooleanLiteralNode(false, 1, 1),
+                        new BooleanLiteralNode(false, SourceRange.at(1, 1)),
                         List.of(println("then")),
                         List.of(println("else")));
 
@@ -367,7 +378,7 @@ class StatementExecutorUnitTest {
         Environment env = new Environment();
         IfKeywordNode statement =
                 ifNode(
-                        new BooleanLiteralNode(true, 1, 1),
+                        new BooleanLiteralNode(true, SourceRange.at(1, 1)),
                         List.of(declare(DeclarationType.LET, "inner", num("1"), DataType.NUMBER)),
                         List.of());
 
@@ -387,7 +398,7 @@ class StatementExecutorUnitTest {
         SpyOutput output = new SpyOutput();
         IfKeywordNode statement =
                 ifNode(
-                        new BooleanLiteralNode(true, 1, 1),
+                        new BooleanLiteralNode(true, SourceRange.at(1, 1)),
                         List.of(assign("ghost", num("1")), println("after")),
                         List.of());
 
@@ -404,7 +415,9 @@ class StatementExecutorUnitTest {
     void executor_whenWhileConditionFalse_thenBodyDoesNotRun() {
         SpyOutput output = new SpyOutput();
         WhileKeywordNode statement =
-                whileNode(new BooleanLiteralNode(false, 1, 1), List.of(println("never")));
+                whileNode(
+                        new BooleanLiteralNode(false, SourceRange.at(1, 1)),
+                        List.of(println("never")));
         Result<Void> result = printing(output).execute(statement, new Environment());
         assertTrue(result.isCorrect());
         assertTrue(output.lines().isEmpty());
@@ -419,10 +432,12 @@ class StatementExecutorUnitTest {
         env.declare("running", true, DataType.BOOLEAN, true);
         WhileKeywordNode statement =
                 whileNode(
-                        new IdentifierNode("running", 1, 1),
+                        new IdentifierNode("running", SourceRange.at(1, 1)),
                         List.of(
                                 println("looped"),
-                                assign("running", new BooleanLiteralNode(false, 1, 1))));
+                                assign(
+                                        "running",
+                                        new BooleanLiteralNode(false, SourceRange.at(1, 1)))));
         Result<Void> result = printing(output).execute(statement, env);
         assertTrue(result.isCorrect());
         assertEquals(List.of("looped"), output.lines());
@@ -450,7 +465,9 @@ class StatementExecutorUnitTest {
     void executor_whenWhileBodyFails_thenReturnsError() {
         SpyOutput output = new SpyOutput();
         WhileKeywordNode statement =
-                whileNode(new BooleanLiteralNode(true, 1, 1), List.of(assign("ghost", num("1"))));
+                whileNode(
+                        new BooleanLiteralNode(true, SourceRange.at(1, 1)),
+                        List.of(assign("ghost", num("1"))));
         Result<Void> result = printing(output).execute(statement, new Environment());
         assertTrue(errorOf(result).contains("ghost"));
     }
@@ -501,7 +518,7 @@ class StatementExecutorUnitTest {
         Result<Void> result =
                 printing(output)
                         .execute(
-                                call("println", new IdentifierNode("ghost", 1, 1)),
+                                call("println", new IdentifierNode("ghost", SourceRange.at(1, 1))),
                                 new Environment());
 
         // Then
@@ -539,7 +556,8 @@ class StatementExecutorUnitTest {
         DefaultStatementExecutor executor = printing(new SpyOutput());
 
         // When
-        Result<Void> result = executor.execute(new IdentifierNode("x", 1, 1), new Environment());
+        Result<Void> result =
+                executor.execute(new IdentifierNode("x", SourceRange.at(1, 1)), new Environment());
 
         // Then
         assertTrue(errorOf(result).contains("Unsupported statement node"));

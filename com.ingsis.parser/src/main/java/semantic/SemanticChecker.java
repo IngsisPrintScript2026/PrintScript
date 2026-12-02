@@ -77,7 +77,6 @@ public class SemanticChecker {
             case IfKeywordNode ifNode -> checkIf(ifNode, env);
             case WhileKeywordNode whileNode -> checkWhile(whileNode, env);
             case CallFunctionNode call -> runHandler(CallFunctionNode.class, call, env);
-                // Una expresión suelta como sentencia no introduce ni modifica símbolos.
             case ExpressionNode expression -> Result.success(env);
         };
     }

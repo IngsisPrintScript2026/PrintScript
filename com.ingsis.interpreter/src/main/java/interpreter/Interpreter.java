@@ -5,14 +5,13 @@
 package interpreter;
 
 import environment.Environment;
+import iterator.SafeIterator;
 import node.ProgramNode;
+import node.StatementNode;
 import result.Result;
-import semantic.environment.SemanticEnvironment;
-import tokenstream.TokenStream;
 
 public interface Interpreter {
-    Result<SemanticEnvironment> interpret(
-            TokenStream tokenStream, SemanticEnvironment semanticEnv, Environment runtimeEnv);
+    Result<Void> interpret(SafeIterator<StatementNode> statements, Environment runtimeEnv);
 
     Result<Void> interpret(ProgramNode program);
 

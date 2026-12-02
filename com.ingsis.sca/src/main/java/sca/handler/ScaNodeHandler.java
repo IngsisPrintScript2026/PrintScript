@@ -15,9 +15,8 @@ public interface ScaNodeHandler<T extends Node> {
 
     List<String> check(T node, SemanticEnvironment env, ScaContext context, ASTSca sca);
 
-    @SuppressWarnings("unchecked")
     default List<String> checkUntyped(
             Node node, SemanticEnvironment env, ScaContext context, ASTSca sca) {
-        return check((T) node, env, context, sca);
+        return check(nodeType().cast(node), env, context, sca);
     }
 }

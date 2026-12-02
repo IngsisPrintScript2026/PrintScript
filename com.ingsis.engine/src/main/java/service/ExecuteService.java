@@ -15,7 +15,6 @@ import progress.ProgressListener;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
-import semantic.SemanticChecker;
 import semantic.environment.SemanticEnvironment;
 import version.Version;
 
@@ -69,9 +68,21 @@ public class ExecuteService implements engine.Engine {
     public Result<SemanticEnvironment> execute(
             ExecutionContext ctx, SemanticEnvironment semanticEnv, Environment runtimeEnv) {
         try {
-            Interpreter interpreter = buildInterpreter(ctx);
-            return interpreter.interpret(
-                    SourceStreams.tokens(ctx.in(), progress), semanticEnv, runtimeEnv);
+            SemanticEnvironment[] last = new SemanticEnvironment[] {semanticEnv};
+            // Interpreter(Semantic(Syntactic(Lexer(CharStream))))
+            Result<Void> result =
+                    buildInterpreter(ctx)
+                            .interpret(
+                                    new StatementPipeline(ctx.version(), progress)
+                                            .statements(
+                                                    ctx.in(),
+                                                    semanticEnv,
+                                                    updated -> last[0] = updated),
+                                    runtimeEnv);
+            return switch (result) {
+                case CorrectResult<Void> ok -> Result.success(last[0]);
+                case IncorrectResult<Void>(String error) -> Result.failure(error);
+            };
         } catch (Exception e) {
             return new IncorrectResult<>("Execution error: " + e.getMessage());
         }
@@ -81,8 +92,6 @@ public class ExecuteService implements engine.Engine {
         builtin.provider.InputProvider inputProvider =
                 (ctx.supplier() != null) ? ctx.supplier()::readInput : prompt -> "";
         return new DefaultInterpreter(
-                syntactic.parser.ParserFactory.createParser(ctx.version()),
-                new SemanticChecker(ctx.version()),
                 msg -> {
                     if (ctx.emitter() != null) {
                         ctx.emitter().emit(msg);

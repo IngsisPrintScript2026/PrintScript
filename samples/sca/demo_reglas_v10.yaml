@@ -1,0 +1,4 @@
+# Los identificadores declarados tienen que ser snake_case
+identifier_format: "snake case"
+# println solo acepta un literal o una variable, no expresiones
+mandatory-variable-or-literal-in-println: true

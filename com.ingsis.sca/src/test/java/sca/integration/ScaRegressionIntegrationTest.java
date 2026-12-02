@@ -6,24 +6,25 @@ package sca.integration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
-import java.io.ByteArrayInputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import result.CorrectResult;
+import result.IncorrectResult;
 import result.Result;
-import sca.ScaContext;
-import sca.TokenStreamSca;
 
 class ScaRegressionIntegrationTest {
     private static final String READ_INPUT_RULE_ONLY =
             "mandatory-variable-or-literal-in-readInput: true\n";
 
-    @SuppressWarnings("unchecked")
     private static List<String> violations(Result<List<String>> result) {
-        return ((CorrectResult<List<String>>) result).value();
+        return switch (result) {
+            case CorrectResult<List<String>>(List<String> value) -> value;
+            case IncorrectResult<List<String>>(String error) ->
+                    fail("Expected a successful lint result but got: " + error);
+        };
     }
 
     @Test
@@ -45,18 +46,16 @@ class ScaRegressionIntegrationTest {
 
     @Test
     @DisplayName(
-            "Given: only the readInput rule on | When: the token-based analyzer sees println of"
-                    + " an expression | Then: nothing is reported, println is not readInput")
-    void tokenStreamSca_whenOnlyReadInputRule_thenIgnoresPrintln() {
+            "Given: only the readInput rule on | When: println receives an expression | Then:"
+                    + " nothing is reported, println is not readInput")
+    void astSca_whenOnlyReadInputRule_thenIgnoresPrintln() {
         // Given
-        TokenStreamSca sca = new TokenStreamSca(new ScaContext(null, false, true));
-        ByteArrayInputStream in =
-                new ByteArrayInputStream("println(1 + 2);".getBytes(StandardCharsets.UTF_8));
+        String source = "println(1 + 2);\n";
 
         // When
-        Result<List<String>> result = sca.analyze(in);
+        List<String> found = violations(LintRunner.lint(source, READ_INPUT_RULE_ONLY));
 
         // Then
-        assertTrue(violations(result).isEmpty(), violations(result).toString());
+        assertTrue(found.isEmpty(), found.toString());
     }
 }

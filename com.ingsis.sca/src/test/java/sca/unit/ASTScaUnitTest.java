@@ -27,6 +27,7 @@ import node.StatementNode;
 import node.WhileKeywordNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import position.SourceRange;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
@@ -44,7 +45,7 @@ class ASTScaUnitTest {
     }
 
     private static ProgramNode program(StatementNode... statements) {
-        return new ProgramNode(List.of(statements), 1, 1);
+        return new ProgramNode(List.of(statements), SourceRange.at(1, 1));
     }
 
     @Test
@@ -186,7 +187,11 @@ class ASTScaUnitTest {
     void astSca_whenAnalyzingAssignment_thenNoViolation() {
         // Given
         ASTSca sca = new ASTSca(new ScaContext("snake case", true, true));
-        AssignNode assign = new AssignNode(new IdentifierNode("badName", 1, 1), sumAt(1, 9), 1, 1);
+        AssignNode assign =
+                new AssignNode(
+                        new IdentifierNode("badName", SourceRange.at(1, 1)),
+                        sumAt(1, 9),
+                        SourceRange.at(1, 1));
 
         // When
         Result<List<String>> result = sca.analyzeNode(assign, new SemanticEnvironment());
@@ -234,10 +239,17 @@ class ASTScaUnitTest {
         // Given
         ASTSca sca = new ASTSca(List.of(), SNAKE);
         IfKeywordNode ifNode =
-                new IfKeywordNode(new BooleanLiteralNode(true, 1, 1), List.of(), List.of(), 1, 1);
+                new IfKeywordNode(
+                        new BooleanLiteralNode(true, SourceRange.at(1, 1)),
+                        List.of(),
+                        List.of(),
+                        SourceRange.at(1, 1));
         WhileKeywordNode whileNode =
-                new WhileKeywordNode(new BooleanLiteralNode(true, 1, 1), List.of(), 1, 1);
-        AssignNode assign = new AssignNode(variable("x"), number(1), 1, 1);
+                new WhileKeywordNode(
+                        new BooleanLiteralNode(true, SourceRange.at(1, 1)),
+                        List.of(),
+                        SourceRange.at(1, 1));
+        AssignNode assign = new AssignNode(variable("x"), number(1), SourceRange.at(1, 1));
 
         // When
         List<StatementNode> nodes =
@@ -262,7 +274,8 @@ class ASTScaUnitTest {
 
         // When
         Result<List<String>> result =
-                sca.analyzeNode(new AssignNode(variable("x"), number(1), 1, 1), null);
+                sca.analyzeNode(
+                        new AssignNode(variable("x"), number(1), SourceRange.at(1, 1)), null);
 
         // Then
         assertEquals(List.of("custom violation"), violations(result));

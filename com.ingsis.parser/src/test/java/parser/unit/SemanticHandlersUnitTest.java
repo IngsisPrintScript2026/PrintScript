@@ -24,6 +24,7 @@ import node.expression.literal.DataType;
 import node.keyword.declaration.DeclarationType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import position.SourceRange;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
@@ -39,19 +40,25 @@ class SemanticHandlersUnitTest {
 
     private static DeclarationKeywordNode declaration(
             DeclarationType kind, String name, ExpressionNode value, DataType type) {
-        return new DeclarationKeywordNode(kind, new IdentifierNode(name, 1, 5), value, type, 1, 1);
+        return new DeclarationKeywordNode(
+                kind,
+                new IdentifierNode(name, SourceRange.at(1, 5)),
+                value,
+                type,
+                SourceRange.at(1, 1));
     }
 
     private static AssignNode assign(String name, ExpressionNode value) {
-        return new AssignNode(new IdentifierNode(name, 2, 1), value, 2, 1);
+        return new AssignNode(
+                new IdentifierNode(name, SourceRange.at(2, 1)), value, SourceRange.at(2, 1));
     }
 
     private static IfKeywordNode ifWith(ExpressionNode condition) {
-        return new IfKeywordNode(condition, List.of(), List.of(), 4, 1);
+        return new IfKeywordNode(condition, List.of(), List.of(), SourceRange.at(4, 1));
     }
 
     private static StringLiteralNode string(String value) {
-        return new StringLiteralNode(value, 1, 1);
+        return new StringLiteralNode(value, SourceRange.at(1, 1));
     }
 
     private static String errorOf(Result<SemanticEnvironment> result) {
@@ -129,7 +136,9 @@ class SemanticHandlersUnitTest {
                 new DeclarationNodeSemanticHandler(new ExpressionTypeInference(Version.V_1_0));
         CallFunctionNode readInput =
                 new CallFunctionNode(
-                        new IdentifierNode("readInput", 1, 17), List.of(string("?")), 1, 17);
+                        new IdentifierNode("readInput", SourceRange.at(1, 17)),
+                        List.of(string("?")),
+                        SourceRange.at(1, 17));
         DeclarationKeywordNode decl =
                 declaration(DeclarationType.LET, "s", readInput, DataType.STRING);
 
@@ -166,7 +175,7 @@ class SemanticHandlersUnitTest {
         AssignNodeSemanticHandler handler = new AssignNodeSemanticHandler();
         SemanticEnvironment env =
                 new SemanticEnvironment().define("c", DataType.NUMBER, false, true);
-        NumberLiteralNode two = new NumberLiteralNode(BigDecimal.TWO, 2, 5);
+        NumberLiteralNode two = new NumberLiteralNode(BigDecimal.TWO, SourceRange.at(2, 5));
 
         // When
         Result<SemanticEnvironment> result = handler.check(assign("c", two), env);
@@ -203,7 +212,9 @@ class SemanticHandlersUnitTest {
                 new SemanticEnvironment().define("n", DataType.NUMBER, true, false);
         CallFunctionNode readInput =
                 new CallFunctionNode(
-                        new IdentifierNode("readInput", 2, 5), List.of(string("n?")), 2, 5);
+                        new IdentifierNode("readInput", SourceRange.at(2, 5)),
+                        List.of(string("n?")),
+                        SourceRange.at(2, 5));
 
         // When
         SemanticEnvironment updated = envOf(handler.check(assign("n", readInput), env));
@@ -219,7 +230,7 @@ class SemanticHandlersUnitTest {
     void ifHandler_whenConditionIsNumber_thenMustBeBoolean() {
         // Given
         IfNodeSemanticHandler handler = new IfNodeSemanticHandler();
-        NumberLiteralNode one = new NumberLiteralNode(BigDecimal.ONE, 4, 5);
+        NumberLiteralNode one = new NumberLiteralNode(BigDecimal.ONE, SourceRange.at(4, 5));
 
         // When
         Result<SemanticEnvironment> result = handler.check(ifWith(one), new SemanticEnvironment());
@@ -239,7 +250,9 @@ class SemanticHandlersUnitTest {
 
         // When
         Result<SemanticEnvironment> result =
-                handler.check(ifWith(new IdentifierNode("flag", 4, 5)), new SemanticEnvironment());
+                handler.check(
+                        ifWith(new IdentifierNode("flag", SourceRange.at(4, 5))),
+                        new SemanticEnvironment());
 
         // Then
         assertTrue(errorOf(result).contains("'flag' is not declared"));
@@ -254,7 +267,8 @@ class SemanticHandlersUnitTest {
         // When
         Result<SemanticEnvironment> result =
                 handler.check(
-                        ifWith(new BooleanLiteralNode(true, 4, 5)), new SemanticEnvironment());
+                        ifWith(new BooleanLiteralNode(true, SourceRange.at(4, 5))),
+                        new SemanticEnvironment());
 
         // Then
         assertTrue(result.isCorrect());
@@ -270,7 +284,9 @@ class SemanticHandlersUnitTest {
                 new CallFunctionNodeSemanticHandler(new ExpressionTypeInference(Version.V_1_0));
         CallFunctionNode call =
                 new CallFunctionNode(
-                        new IdentifierNode("readInput", 1, 1), List.of(string("x")), 1, 1);
+                        new IdentifierNode("readInput", SourceRange.at(1, 1)),
+                        List.of(string("x")),
+                        SourceRange.at(1, 1));
 
         // When
         Result<SemanticEnvironment> result = handler.check(call, new SemanticEnvironment());
@@ -288,7 +304,9 @@ class SemanticHandlersUnitTest {
         CallFunctionNodeSemanticHandler handler = new CallFunctionNodeSemanticHandler();
         CallFunctionNode call =
                 new CallFunctionNode(
-                        new IdentifierNode("readInput", 1, 1), List.of(string("x")), 1, 1);
+                        new IdentifierNode("readInput", SourceRange.at(1, 1)),
+                        List.of(string("x")),
+                        SourceRange.at(1, 1));
 
         // When
         Result<SemanticEnvironment> result = handler.check(call, new SemanticEnvironment());

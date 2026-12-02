@@ -16,9 +16,9 @@ import node.StatementNode;
 import node.WhileKeywordNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import parser.support.Pipeline;
 import parser.support.Sources;
-import pipeline.StatementAction;
-import pipeline.StatementPipeline;
+import parser.support.StatementAction;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
@@ -32,7 +32,7 @@ class PrintScript12RulesIntegrationTest {
             "let go: boolean = true;\nwhile (go) {\n  println(\"x\");\n  go = false;\n}";
 
     private static Result<SemanticEnvironment> check(Version version, String source) {
-        return new StatementPipeline(version)
+        return new Pipeline(version)
                 .run(Sources.tokens(source), new SemanticEnvironment(), StatementAction.NONE);
     }
 

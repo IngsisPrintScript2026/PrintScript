@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 import result.CorrectResult;
 import result.Result;
 import token.TokenType;
-import token.matcher.chain.TokenMatcher;
+import token.matcher.chain.ChainTokenTypeMatcher;
 
 class TokenMatcherIntegrationTest {
 
@@ -41,7 +41,7 @@ class TokenMatcherIntegrationTest {
 
         // When & Then: iterating through each lexeme through TokenMatcher chain
         for (Map.Entry<String, TokenType> entry : expectedMatches.entrySet()) {
-            Result<TokenType> result = TokenMatcher.match(entry.getKey());
+            Result<TokenType> result = ChainTokenTypeMatcher.defaultChain().match(entry.getKey());
             assertTrue(result.isCorrect(), "Should match: " + entry.getKey());
             assertEquals(entry.getValue(), ((CorrectResult<TokenType>) result).value());
         }

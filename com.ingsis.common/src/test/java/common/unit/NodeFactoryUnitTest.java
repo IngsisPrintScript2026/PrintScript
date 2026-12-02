@@ -31,6 +31,7 @@ import node.keyword.declaration.DeclarationType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import position.Position;
+import position.SourceRange;
 import result.CorrectResult;
 import result.Result;
 import token.Token;
@@ -47,16 +48,17 @@ class NodeFactoryUnitTest {
         Token idTok = new Token(TokenType.IDENTIFIER, "x", new Position(1, 1));
         Token numTok = new Token(TokenType.NUMBER_LITERAL, "42", new Position(1, 5));
         Token letTok = new Token(TokenType.LET, "let", new Position(1, 1));
-        Token assignTok = new Token(TokenType.EQUAL, "=", new Position(1, 3));
-        Token ifTok = new Token(TokenType.IF, "if", new Position(2, 1));
-        Token whileTok = new Token(TokenType.WHILE, "while", new Position(3, 1));
-        Token opTok = new Token(TokenType.PLUS, "+", new Position(1, 7));
+        Token semiTok = new Token(TokenType.SEMICOLON, ";", new Position(1, 7));
+        SourceRange ifRange = new SourceRange(new Position(2, 1), new Position(2, 20));
+        SourceRange whileRange = new SourceRange(new Position(3, 1), new Position(5, 1));
+        SourceRange callRange = new SourceRange(new Position(1, 1), new Position(1, 12));
 
         // When: creating nodes through NodeFactory and direct constructors
         IdentifierNode idNode = NodeFactory.createIdentifier(idTok);
-        NumberLiteralNode numNode = new NumberLiteralNode(new BigDecimal("42"), 1, 5);
-        StringLiteralNode strNode = new StringLiteralNode("hello", 1, 1);
-        BooleanLiteralNode boolNode = new BooleanLiteralNode(true, 1, 1);
+        NumberLiteralNode numNode =
+                new NumberLiteralNode(new BigDecimal("42"), SourceRange.at(1, 5));
+        StringLiteralNode strNode = new StringLiteralNode("hello", SourceRange.at(1, 1));
+        BooleanLiteralNode boolNode = new BooleanLiteralNode(true, SourceRange.at(1, 1));
         NilExpressionNode nilNode = new NilExpressionNode();
 
         DeclarationKeywordNode decl1 =
@@ -64,16 +66,25 @@ class NodeFactoryUnitTest {
                         new node.keyword.declaration.DeclarationInfo(
                                 DeclarationType.LET, DataType.NUMBER, letTok),
                         idNode,
-                        numNode);
+                        numNode,
+                        semiTok);
         DeclarationKeywordNode decl2 =
-                NodeFactory.createDeclaration(DeclarationType.CONST, idNode, numNode, letTok);
-        AssignNode assign = NodeFactory.createAssign(idNode, numNode, assignTok);
-        CallFunctionNode call = NodeFactory.createCall("println", List.of(idNode, numNode), idTok);
+                NodeFactory.createDeclaration(
+                        new node.keyword.declaration.DeclarationInfo(
+                                DeclarationType.CONST, null, letTok),
+                        idNode,
+                        numNode,
+                        semiTok);
+        AssignNode assign = NodeFactory.createAssign(idNode, numNode, semiTok);
+        IdentifierNode printlnId =
+                NodeFactory.createIdentifier(
+                        new Token(TokenType.IDENTIFIER, "println", new Position(1, 1)));
+        CallFunctionNode call =
+                NodeFactory.createCall(printlnId, List.of(idNode, numNode), callRange);
         IfKeywordNode ifNode =
-                NodeFactory.createIf(boolNode, List.of(decl1), List.of(assign), ifTok);
-        WhileKeywordNode whileNode = NodeFactory.createWhile(boolNode, List.of(decl1), whileTok);
-        OperatorNode opNode =
-                NodeFactory.createOperator(OperatorType.PLUS, numNode, numNode, opTok);
+                NodeFactory.createIf(boolNode, List.of(decl1), List.of(assign), ifRange);
+        WhileKeywordNode whileNode = NodeFactory.createWhile(boolNode, List.of(decl1), whileRange);
+        OperatorNode opNode = NodeFactory.createOperator(OperatorType.PLUS, numNode, numNode);
         ProgramNode prog = NodeFactory.createProgram(List.of(decl1, assign, ifNode));
 
         // Then: all nodes preserve expected symbols, children, and properties
@@ -129,29 +140,27 @@ class NodeFactoryUnitTest {
         assertEquals(idNode, assign.identifierNode());
         assertEquals(numNode, assign.expressionNode());
         assertEquals(1, assign.line());
-        assertEquals(3, assign.column());
+        assertEquals(1, assign.column());
+        assertEquals(new SourceRange(new Position(1, 1), new Position(1, 7)), assign.range());
         assertEquals(2, assign.children().size());
 
         assertEquals("println", call.symbol());
         assertEquals("println", call.identifierNode().name());
         assertEquals(2, call.argumentNodes().size());
-        assertEquals(1, call.line());
-        assertEquals(1, call.column());
+        assertEquals(callRange, call.range());
         assertEquals(3, call.children().size());
 
         assertEquals("if", ifNode.symbol());
         assertEquals(boolNode, ifNode.condition());
         assertEquals(1, ifNode.thenBody().size());
         assertEquals(1, ifNode.elseBody().size());
-        assertEquals(2, ifNode.line());
-        assertEquals(1, ifNode.column());
+        assertEquals(ifRange, ifNode.range());
         assertEquals(3, ifNode.children().size());
 
         assertEquals("while", whileNode.symbol());
         assertEquals(boolNode, whileNode.condition());
         assertEquals(1, whileNode.body().size());
-        assertEquals(3, whileNode.line());
-        assertEquals(1, whileNode.column());
+        assertEquals(whileRange, whileNode.range());
         assertEquals(2, whileNode.children().size());
 
         assertEquals("+", opNode.symbol());
@@ -159,7 +168,7 @@ class NodeFactoryUnitTest {
         assertEquals(numNode, opNode.left());
         assertEquals(numNode, opNode.right());
         assertEquals(1, opNode.line());
-        assertEquals(7, opNode.column());
+        assertEquals(5, opNode.column());
         assertEquals(2, opNode.children().size());
 
         assertEquals("PROGRAM", prog.symbol());
@@ -167,6 +176,7 @@ class NodeFactoryUnitTest {
         assertEquals(3, prog.children().size());
         assertEquals(1, prog.line());
         assertEquals(1, prog.column());
+        assertEquals(ifRange.end(), prog.range().end());
     }
 
     @Test

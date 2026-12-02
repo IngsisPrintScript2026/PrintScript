@@ -29,18 +29,18 @@ class FormatContextUnitTest {
 
         // Then
         assertEquals(4, indent);
-        assertFalse(ctx.isSpaceBeforeColon());
-        assertTrue(ctx.isSpaceAfterColon() && ctx.isSpaceAroundEquals());
-        assertTrue(ctx.isIfBraceSameLine() && ctx.isSpaceAfterComma());
-        assertEquals(1, ctx.getLineBreaksAfterPrintln());
+        assertFalse(ctx.spaceBeforeColon());
+        assertTrue(ctx.spaceAfterColon() && ctx.spaceAroundEquals());
+        assertTrue(ctx.ifBraceSameLine() && ctx.spaceAfterComma());
+        assertEquals(1, ctx.lineBreaksAfterPrintln());
         assertNull(ctx.lineBreaksBeforePrintln());
     }
 
     @Test
     @DisplayName(
-            "Given: a FormatContext with every option unset | When: reading the convenience getters"
-                    + " | Then: falls back to the defaults")
-    void formatContext_whenOptionsUnset_thenGettersFallBackToDefaults() {
+            "Given: a FormatContext with indent spaces unset | When: reading the indent spaces |"
+                    + " Then: falls back to 4")
+    void formatContext_whenIndentSpacesUnset_thenFallsBackToFour() {
         // Given
         FormatContext ctx = FormatContextBuilder.unset().build();
 
@@ -49,18 +49,13 @@ class FormatContextUnitTest {
 
         // Then
         assertEquals(4, indent);
-        assertFalse(ctx.isSpaceBeforeColon());
-        assertTrue(ctx.isSpaceAfterColon() && ctx.isSpaceAroundEquals());
-        assertTrue(ctx.isSpaceAroundOperators() && ctx.isIfBraceSameLine());
-        assertTrue(ctx.isSpaceAfterComma());
-        assertEquals(1, ctx.getLineBreaksAfterPrintln());
     }
 
     @Test
     @DisplayName(
-            "Given: a FormatContext with explicit options | When: reading the convenience getters |"
-                    + " Then: returns the configured values")
-    void formatContext_whenOptionsSet_thenGettersReturnThem() {
+            "Given: a FormatContext with explicit options | When: reading them | Then: returns the"
+                    + " configured values")
+    void formatContext_whenOptionsSet_thenReturnsThem() {
         // Given
         FormatContext ctx =
                 new FormatContext(
@@ -71,11 +66,11 @@ class FormatContextUnitTest {
 
         // Then
         assertEquals(2, indent);
-        assertTrue(ctx.isSpaceBeforeColon());
-        assertFalse(ctx.isSpaceAfterColon() || ctx.isSpaceAroundEquals());
-        assertFalse(ctx.isSpaceAroundOperators() || ctx.isIfBraceSameLine());
-        assertFalse(ctx.isSpaceAfterComma());
-        assertEquals(3, ctx.getLineBreaksAfterPrintln());
+        assertTrue(ctx.spaceBeforeColon());
+        assertFalse(ctx.spaceAfterColon() || ctx.spaceAroundEquals());
+        assertFalse(ctx.spaceAroundOperators() || ctx.ifBraceSameLine());
+        assertFalse(ctx.spaceAfterComma());
+        assertEquals(3, ctx.lineBreaksAfterPrintln());
         assertEquals(2, ctx.lineBreaksBeforePrintln());
     }
 
@@ -125,24 +120,5 @@ class FormatContextUnitTest {
         assertEquals(true, ctx.spaceAfterComma());
         assertNull(ctx.lineBreaksBeforePrintln());
         assertEquals(3, ctx.getIndentSpaces());
-    }
-
-    @Test
-    @DisplayName(
-            "Given: a context at indent level 0 with 2 spaces | When: incrementing the indent twice"
-                    + " | Then: the indent is 4 spaces and the other options are kept")
-    void formatContext_whenIncrementingIndent_thenGrowsIndentAndKeepsOptions() {
-        // Given
-        FormatContext ctx =
-                FormatContextBuilder.unset().indentSpaces(2).lineBreaksBeforePrintln(1).build();
-
-        // When
-        FormatContext nested = ctx.incrementIndent().incrementIndent();
-
-        // Then
-        assertEquals("", ctx.getIndent());
-        assertEquals("    ", nested.getIndent());
-        assertEquals(2, nested.indentLevel());
-        assertEquals(1, nested.lineBreaksBeforePrintln());
     }
 }

@@ -27,8 +27,6 @@ import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import lexer.Lexer;
-import node.Node;
-import node.ProgramNode;
 import position.Position;
 import result.CorrectResult;
 import result.IncorrectResult;
@@ -36,7 +34,7 @@ import result.Result;
 import token.Token;
 import token.TokenType;
 
-public class TokenStreamFormatter implements Formatter {
+public class TokenStreamFormatter {
     private final List<FormattingRule> rules;
     private final FormatContext context;
 
@@ -62,16 +60,6 @@ public class TokenStreamFormatter implements Formatter {
 
     public TokenStreamFormatter() {
         this(new FormatContext());
-    }
-
-    @Override
-    public Result<String> format(ProgramNode program) {
-        return Result.failure("TokenStreamFormatter formats directly from input stream");
-    }
-
-    @Override
-    public Result<String> formatNode(Node node) {
-        return Result.failure("TokenStreamFormatter formats directly from input stream");
     }
 
     public Result<String> format(InputStream in) {

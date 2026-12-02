@@ -5,8 +5,6 @@
 package service;
 
 import java.io.InputStream;
-import pipeline.StatementAction;
-import pipeline.StatementPipeline;
 import progress.ProgressListener;
 import result.CorrectResult;
 import result.IncorrectResult;
@@ -29,15 +27,14 @@ public class ValidationService {
 
     public Result<String> validate(Version version, InputStream in) {
         try {
-            Result<SemanticEnvironment> res =
-                    new StatementPipeline(version)
-                            .run(
-                                    SourceStreams.tokens(in, progress),
-                                    new SemanticEnvironment(),
-                                    StatementAction.NONE);
+            Result<Void> res =
+                    StatementPipeline.forEach(
+                            new StatementPipeline(version, progress)
+                                    .statements(in, new SemanticEnvironment(), env -> {}),
+                            statement -> Result.success(null));
             return switch (res) {
-                case IncorrectResult<SemanticEnvironment>(String err) -> Result.failure(err);
-                case CorrectResult<SemanticEnvironment> ok -> Result.success(SUCCESS_MESSAGE);
+                case IncorrectResult<Void>(String err) -> Result.failure(err);
+                case CorrectResult<Void> ok -> Result.success(SUCCESS_MESSAGE);
             };
         } catch (RuntimeException e) {
             return Result.failure("Validation error: " + e.getMessage());

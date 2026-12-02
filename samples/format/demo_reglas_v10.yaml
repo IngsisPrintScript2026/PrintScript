@@ -1,0 +1,7 @@
+# Espacio antes y después del ':' en declaraciones -> "let x : number"
+enforce-spacing-before-colon-in-declaration: true
+enforce-spacing-after-colon-in-declaration: true
+# Sin espacios alrededor de '=' -> "let x : number=5"
+enforce-spacing-around-equals: true
+# Líneas en blanco antes de cada println
+line-breaks-before-println: 1

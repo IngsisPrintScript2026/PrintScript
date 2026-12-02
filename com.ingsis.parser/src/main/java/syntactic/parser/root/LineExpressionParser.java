@@ -6,6 +6,7 @@ package syntactic.parser.root;
 
 import iterator.IterationStep;
 import node.ExpressionNode;
+import node.factory.NodeFactory;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
@@ -36,7 +37,9 @@ public class LineExpressionParser implements StatementParser<ExpressionNode> {
                     case CorrectResult<IterationStep<Token>>(IterationStep<Token> semiStep) ->
                             Result.success(
                                     new IterationStep<>(
-                                            exprStep.value(), (TokenStream) semiStep.next()));
+                                            NodeFactory.createExpressionStatement(
+                                                    exprStep.value(), semiStep.value()),
+                                            (TokenStream) semiStep.next()));
                     case IncorrectResult<IterationStep<Token>>(String err) -> Result.failure(err);
                 };
             }

@@ -6,15 +6,13 @@ package metaChar;
 
 import position.Position;
 
-public final class MetaCharStringBuilder implements MetaCharacterStringBuilder {
+public final class MetaCharStringBuilder {
     private final StringBuilder builder = new StringBuilder();
-    // Se utilizan valores negativos para representar que esta inicializado vacio y para no utilizar
-    // null como Position
+
     private Position position = new Position(-1, -1);
     private Position endPosition = new Position(-1, -1);
 
-    @Override
-    public MetaCharacterStringBuilder append(MetaCharacter metaCharacter) {
+    public MetaCharStringBuilder append(MetaCharacter metaCharacter) {
         if (builder.isEmpty()) {
             this.position = metaCharacter.position();
         }

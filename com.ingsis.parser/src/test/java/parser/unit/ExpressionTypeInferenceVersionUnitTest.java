@@ -21,6 +21,7 @@ import node.expression.literal.DataType;
 import node.expression.operator.OperatorType;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import position.SourceRange;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
@@ -31,15 +32,18 @@ import version.Version;
 class ExpressionTypeInferenceVersionUnitTest {
 
     private static CallFunctionNode call(String name, ExpressionNode... args) {
-        return new CallFunctionNode(new IdentifierNode(name, 1, 1), List.of(args), 1, 1);
+        return new CallFunctionNode(
+                new IdentifierNode(name, SourceRange.at(1, 1)),
+                List.of(args),
+                SourceRange.at(1, 1));
     }
 
     private static NumberLiteralNode number(int value) {
-        return new NumberLiteralNode(BigDecimal.valueOf(value), 1, 1);
+        return new NumberLiteralNode(BigDecimal.valueOf(value), SourceRange.at(1, 1));
     }
 
     private static StringLiteralNode string(String value) {
-        return new StringLiteralNode(value, 1, 1);
+        return new StringLiteralNode(value, SourceRange.at(1, 1));
     }
 
     private static String errorOf(Result<DataType> result) {
@@ -157,7 +161,8 @@ class ExpressionTypeInferenceVersionUnitTest {
         // When
         Result<DataType> result =
                 inference.inferType(
-                        call("println", new IdentifierNode("y", 3, 9)), new SemanticEnvironment());
+                        call("println", new IdentifierNode("y", SourceRange.at(3, 9))),
+                        new SemanticEnvironment());
 
         // Then
         assertTrue(errorOf(result).contains("Variable 'y' is not declared"));
@@ -170,7 +175,8 @@ class ExpressionTypeInferenceVersionUnitTest {
     void inference_whenCallArgumentHasInvalidOperation_thenReportsNestedError() {
         // Given
         ExpressionTypeInference inference = new ExpressionTypeInference(Version.V_1_1);
-        OperatorNode badArg = new OperatorNode(OperatorType.MINUS, number(1), string("a"), 1, 5);
+        OperatorNode badArg =
+                new OperatorNode(OperatorType.MINUS, number(1), string("a"), SourceRange.at(1, 5));
 
         // When
         Result<DataType> result =
@@ -187,7 +193,8 @@ class ExpressionTypeInferenceVersionUnitTest {
     void inference_whenStringPlusNumber_thenInfersString() {
         // Given
         ExpressionTypeInference inference = new ExpressionTypeInference(Version.V_1_0);
-        OperatorNode concat = new OperatorNode(OperatorType.PLUS, string("a"), number(1), 1, 1);
+        OperatorNode concat =
+                new OperatorNode(OperatorType.PLUS, string("a"), number(1), SourceRange.at(1, 1));
 
         // When
         Result<DataType> result = inference.inferType(concat, new SemanticEnvironment());
@@ -207,7 +214,8 @@ class ExpressionTypeInferenceVersionUnitTest {
                 new SemanticEnvironment().define("x", DataType.NUMBER, true, false);
 
         // When
-        Result<DataType> result = inference.inferType(new IdentifierNode("x", 1, 1), env);
+        Result<DataType> result =
+                inference.inferType(new IdentifierNode("x", SourceRange.at(1, 1)), env);
 
         // Then
         assertEquals(DataType.NUMBER, typeOf(result));

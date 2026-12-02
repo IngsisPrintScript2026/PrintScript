@@ -22,8 +22,6 @@ import syntactic.Parser;
 import syntactic.parser.ParserFactory;
 import syntactic.parser.literal.BooleanLiteralParser;
 import syntactic.parser.root.ConditionalParser;
-import syntactic.strategy.WithElseStrategy;
-import syntactic.strategy.WithoutElseStrategy;
 import token.Token;
 import token.TokenType;
 import tokenstream.TokenStreamAdapter;
@@ -54,11 +52,7 @@ class ConditionalParserIntegrationTest {
         // Given: ConditionalParser configured for V1.1
         Parser<StatementNode> stmtParser = ParserFactory.createParser(Version.V_1_1);
         Parser<ExpressionNode> boolParser = asExprParser(new BooleanLiteralParser());
-        ConditionalParser parserWithElse =
-                new ConditionalParser(
-                        boolParser,
-                        stmtParser,
-                        List.of(new WithElseStrategy(), new WithoutElseStrategy()));
+        ConditionalParser parserWithElse = new ConditionalParser(boolParser, stmtParser);
         ConditionalParser parserWithoutElse = new ConditionalParser(boolParser, stmtParser);
 
         // Tokens for: if (true) { println("yes"); } else { println("no"); }

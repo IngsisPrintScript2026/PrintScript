@@ -9,24 +9,12 @@ public record SourceRange(Position start, Position end) {
         return new SourceRange(position, position);
     }
 
-    public static SourceRange spanning(Position start, String text) {
-        if (start == null || start.line() == null || start.column() == null) {
-            return new SourceRange(null, null);
-        }
-        if (text == null || text.isEmpty()) {
-            return at(start);
-        }
-        int line = start.line();
-        int column = start.column() - 1;
-        for (int i = 0; i < text.length(); i++) {
-            if (i > 0 && text.charAt(i - 1) == '\n') {
-                line++;
-                column = 1;
-            } else {
-                column++;
-            }
-        }
-        return new SourceRange(start, new Position(line, column));
+    public static SourceRange at(int line, int column) {
+        return at(new Position(line, column));
+    }
+
+    public static SourceRange covering(SourceRange first, SourceRange last) {
+        return new SourceRange(first.start(), last.end());
     }
 
     @Override

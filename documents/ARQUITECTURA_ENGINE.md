@@ -1,6 +1,6 @@
 # Módulo `com.ingsis.engine`: Arquitectura, Componentes y Funcionamiento
 
-El módulo [`com.ingsis.engine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine) es el **orquestador central y punto de entrada ejecutable** (*driver / CLI application*) del lenguaje PrintScript. Su objetivo fundamental es coordinar todos los módulos del compilador/intérprete en un pipeline unificado y desacoplado, exponiendo tanto una API programática tipada ([`Engine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine/src/main/java/engine/Engine.java)) como una interfaz de línea de comandos robusta ([`CliEngine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine/src/main/java/engine/CliEngine.java)) basada en **Picocli**.
+El módulo [`com.ingsis.engine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine) es el **orquestador central y punto de entrada ejecutable** (*driver / CLI application*) del lenguaje PrintScript. Su objetivo fundamental es coordinar todos los módulos del compilador/intérprete en un pipeline unificado y desacoplado, exponiendo tanto una API programática tipada ([`Engine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine/src/main/java/engine/Engine.java)) como una interfaz de línea de comandos robusta ([`CliEngine`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.cli/src/main/java/cli/CliEngine.java)) basada en **Picocli**.
 
 ---
 
@@ -65,7 +65,7 @@ flowchart TD
      - `format(Version, InputStream, InputStream config, Writer)`: formateo de código.
      - `analyze(Version, InputStream, InputStream config)`: análisis estático de reglas.
 
-2. **[`CliEngine.java`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.engine/src/main/java/engine/CliEngine.java)**:
+2. **[`CliEngine.java`](file:///home/elchurro274/Faculty/ingsis/PrintScript/com.ingsis.cli/src/main/java/cli/CliEngine.java)**:
    - Implementa `Callable<Integer>` para Picocli y la interfaz `Engine`.
    - **Parámetros y Opciones**:
      - `operation`: Operación solicitada (`exec`/`interpret`, `validate`, `format`, `lint`/`sca`, o `repl`).

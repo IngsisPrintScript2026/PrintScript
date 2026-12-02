@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 import node.ProgramNode;
 import node.StatementNode;
+import node.factory.NodeFactory;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
@@ -51,7 +52,7 @@ public final class SyntacticParser implements Parser<ProgramNode> {
             }
         }
 
-        return Result.success(new ProgramNode(statements, 1, 1));
+        return Result.success(NodeFactory.createProgram(statements));
     }
 
     @Override

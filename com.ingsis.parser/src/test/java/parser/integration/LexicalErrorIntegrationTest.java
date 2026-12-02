@@ -10,9 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import parser.support.Pipeline;
 import parser.support.Sources;
-import pipeline.StatementAction;
-import pipeline.StatementPipeline;
+import parser.support.StatementAction;
 import result.IncorrectResult;
 import result.Result;
 import semantic.environment.SemanticEnvironment;
@@ -34,7 +34,7 @@ class LexicalErrorIntegrationTest {
     void pipeline_whenSourceHasUnknownChar_thenReportsLexicalError(
             String where, String source, String position) {
         // Given
-        StatementPipeline pipeline = new StatementPipeline(Version.V_1_0);
+        Pipeline pipeline = new Pipeline(Version.V_1_0);
 
         // When
         Result<SemanticEnvironment> result =

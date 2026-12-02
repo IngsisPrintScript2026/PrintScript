@@ -6,12 +6,10 @@ package node;
 
 import java.util.ArrayList;
 import java.util.List;
+import position.SourceRange;
 
 public record CallFunctionNode(
-        IdentifierNode identifierNode,
-        List<ExpressionNode> argumentNodes,
-        Integer line,
-        Integer column)
+        IdentifierNode identifierNode, List<ExpressionNode> argumentNodes, SourceRange range)
         implements ExpressionNode {
 
     public CallFunctionNode {

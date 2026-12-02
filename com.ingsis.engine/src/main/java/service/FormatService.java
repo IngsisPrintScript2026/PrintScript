@@ -29,7 +29,7 @@ public class FormatService {
         FormatContext context =
                 (config != null) ? YamlFormatRulesLoader.loadFromYaml(config) : new FormatContext();
         TokenStreamFormatter formatter = new TokenStreamFormatter(context);
-        return formatter.format(SourceStreams.lexer(in, progress), writer);
+        return formatter.format(StatementPipeline.lexer(in, progress), writer);
     }
 
     public Result<String> format(Version version, InputStream in, Writer writer) {

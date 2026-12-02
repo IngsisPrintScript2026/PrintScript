@@ -9,6 +9,7 @@ import java.util.List;
 import node.CallFunctionNode;
 import node.IdentifierNode;
 import node.StatementNode;
+import position.SourceRange;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
@@ -40,7 +41,8 @@ public final class FakeCallPerTokensParser implements Parser<StatementNode> {
     }
 
     private static CallFunctionNode callNamed(Token token) {
-        IdentifierNode id = new IdentifierNode(token.value(), token.line(), token.column());
-        return new CallFunctionNode(id, List.of(), token.line(), token.column());
+        IdentifierNode id =
+                new IdentifierNode(token.value(), SourceRange.at(token.line(), token.column()));
+        return new CallFunctionNode(id, List.of(), SourceRange.at(token.line(), token.column()));
     }
 }

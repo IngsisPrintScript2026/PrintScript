@@ -1,0 +1,6 @@
+# Los identificadores declarados tienen que ser camelCase ("camel case" o "snake case")
+identifier_format: "camel case"
+# println solo acepta un literal o una variable, no expresiones
+mandatory-variable-or-literal-in-println: true
+# readInput solo acepta un literal o una variable, no expresiones
+mandatory-variable-or-literal-in-readInput: true

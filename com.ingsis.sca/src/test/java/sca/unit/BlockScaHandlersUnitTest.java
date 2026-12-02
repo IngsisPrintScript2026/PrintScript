@@ -16,6 +16,7 @@ import node.StatementNode;
 import node.WhileKeywordNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import position.SourceRange;
 import sca.ASTSca;
 import sca.ScaContext;
 import sca.handler.IfScaHandler;
@@ -28,7 +29,11 @@ class BlockScaHandlersUnitTest {
 
     private static IfKeywordNode ifNode(
             List<StatementNode> thenBody, List<StatementNode> elseBody) {
-        return new IfKeywordNode(new BooleanLiteralNode(true, 1, 4), thenBody, elseBody, 1, 1);
+        return new IfKeywordNode(
+                new BooleanLiteralNode(true, SourceRange.at(1, 4)),
+                thenBody,
+                elseBody,
+                SourceRange.at(1, 1));
     }
 
     private static List<String> checkIf(IfKeywordNode node) {
@@ -112,8 +117,7 @@ class BlockScaHandlersUnitTest {
                                 let("first_ok", 1, 5),
                                 let("secondBad", 2, 5),
                                 let("thirdBad", 3, 5)),
-                        1,
-                        1);
+                        SourceRange.at(1, 1));
 
         // When
         List<String> violations =
@@ -131,7 +135,7 @@ class BlockScaHandlersUnitTest {
             "Given: an empty program | When: checking the program | Then: reports no violation")
     void programHandler_whenProgramIsEmpty_thenNoViolation() {
         // Given
-        ProgramNode program = new ProgramNode(List.of(), 1, 1);
+        ProgramNode program = new ProgramNode(List.of(), SourceRange.at(1, 1));
 
         // When
         List<String> violations =
@@ -171,7 +175,9 @@ class BlockScaHandlersUnitTest {
         // Given
         WhileKeywordNode node =
                 new WhileKeywordNode(
-                        new BooleanLiteralNode(true, 1, 7), List.of(let("badName", 2, 9)), 1, 1);
+                        new BooleanLiteralNode(true, SourceRange.at(1, 7)),
+                        List.of(let("badName", 2, 9)),
+                        SourceRange.at(1, 1));
 
         // When
         List<String> violations =
