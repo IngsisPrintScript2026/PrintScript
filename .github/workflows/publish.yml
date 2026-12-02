@@ -118,17 +118,9 @@ jobs:
         run: ./gradlew publish -Pversion=${{ steps.release_version.outputs.version }} -PgprUser=${{ github.actor }} -PgprToken=${{ secrets.GITHUB_TOKEN }}
         env:
           RELEASE_VERSION: ${{ steps.release_version.outputs.version }}
-          gprUser: ${{ github.actor }}
-          gprToken: ${{ secrets.GITHUB_TOKEN }}
-          ORG_GRADLE_PROJECT_gprUser: ${{ github.actor }}
-          ORG_GRADLE_PROJECT_gprToken: ${{ secrets.GITHUB_TOKEN }}
           USERNAME: ${{ github.actor }}
           TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_ACTOR: ${{ github.actor }}
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GITHUB_REPOSITORY: ${{ github.repository }}
 
-      # Un tag creado con GITHUB_TOKEN no dispara otro workflow, así que no se publica dos veces.
       - name: Tag Published Version
         if: steps.release_version.outputs.create_tag == 'true'
         run: |
