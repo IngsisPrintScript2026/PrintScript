@@ -11,6 +11,7 @@ import interpreter.DefaultInterpreter;
 import interpreter.Interpreter;
 import java.io.InputStream;
 import java.io.Writer;
+import java.util.Map;
 import progress.ProgressListener;
 import result.CorrectResult;
 import result.IncorrectResult;
@@ -44,6 +45,11 @@ public class ExecuteService implements engine.Engine {
     }
 
     @Override
+    public Result<String> interpret(ExecutionContext ctx) {
+        return toResult(execute(ctx, new SemanticEnvironment(), new Environment()));
+    }
+
+    @Override
     public Result<String> format(
             Version version, InputStream in, InputStream config, Writer writer) {
         return new FormatService(progress).format(version, in, config, writer);
@@ -57,8 +63,10 @@ public class ExecuteService implements engine.Engine {
     public Result<String> execute(
             Version version, OutputEmitter emitter, InputSupplier supplier, InputStream in) {
         ExecutionContext ctx = new ExecutionContext(version, emitter, supplier, in);
-        Result<SemanticEnvironment> res =
-                execute(ctx, new SemanticEnvironment(), new Environment());
+        return toResult(execute(ctx, new SemanticEnvironment(), new Environment()));
+    }
+
+    private static Result<String> toResult(Result<SemanticEnvironment> res) {
         if (res.isCorrect()) {
             return new CorrectResult<>("Program executed successfully");
         }
@@ -97,6 +105,11 @@ public class ExecuteService implements engine.Engine {
                         ctx.emitter().emit(msg);
                     }
                 },
-                new builtin.DefaultFunctionRegistry(inputProvider, System::getenv));
+                new builtin.DefaultFunctionRegistry(inputProvider, envProvider(ctx)));
+    }
+
+    private static builtin.provider.EnvProvider envProvider(ExecutionContext ctx) {
+        Map<String, String> envs = ctx.envs();
+        return envs == null ? System::getenv : envs::get;
     }
 }
