@@ -6,7 +6,6 @@ package parser.unit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import iterator.IterationStep;
@@ -43,7 +42,6 @@ import token.TokenType;
 import tokenstream.TokenStream;
 import tokenstream.TokenStreamAdapter;
 import tokenstream.rules.TokenMatchers;
-import tokenstream.version.GrammarRules;
 import version.Version;
 
 class LiteralAndSymbolParsersUnitTest {
@@ -207,24 +205,15 @@ class LiteralAndSymbolParsersUnitTest {
     }
 
     @Test
-    @DisplayName(
-            "Given: GrammarRules and TokenMatchers | When: checking tokens | Then: matches expected"
-                    + " predicates")
-    void grammarRulesAndTokenMatchers_whenCheckingTokens_thenMatchesExpectedPredicates() {
-        // Given: GrammarRules and sample tokens
-        GrammarRules r10 = GrammarRules.fromVersion(Version.V_1_0);
-        assertNotNull(r10);
-        GrammarRules r11 = GrammarRules.fromVersion(Version.V_1_1);
-        assertNotNull(r11);
-
+    @DisplayName("Given: TokenMatchers | When: checking tokens | Then: matches expected predicates")
+    void tokenMatchers_whenCheckingTokens_thenMatchesExpectedPredicates() {
+        // Given: sample tokens
         Token let = new Token(TokenType.LET, "let", pos, pos);
         Token semi = new Token(TokenType.SEMICOLON, ";", pos, pos);
 
         // When & Then: TokenMatchers predicates
         assertTrue(TokenMatchers.isType(TokenType.LET).test(let));
         assertFalse(TokenMatchers.isType(TokenType.LET).test(semi));
-        assertTrue(TokenMatchers.isTypeAndValue(TokenType.LET, "let").test(let));
-        assertFalse(TokenMatchers.isTypeAndValue(TokenType.LET, "other").test(let));
         assertTrue(TokenMatchers.isOneOf(TokenType.LET, TokenType.CONST).test(let));
         assertFalse(TokenMatchers.isOneOf(TokenType.LET, TokenType.CONST).test(semi));
     }

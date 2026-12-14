@@ -5,7 +5,6 @@
 package builtin;
 
 import builtin.provider.EnvProvider;
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.function.Consumer;
 import node.expression.literal.DataType;
@@ -43,34 +42,6 @@ public class ReadEnvFunction implements BuiltInFunction {
             throw new RuntimeException("Environment variable '" + varName + "' is not set");
         }
 
-        return coerce(envValue, targetType);
-    }
-
-    private Object coerce(String raw, DataType targetType) {
-        DataType type = (targetType == null) ? DataType.STRING : targetType;
-        return switch (type) {
-            case STRING -> raw;
-            case NUMBER -> parseNumber(raw);
-            case BOOLEAN -> parseBoolean(raw);
-        };
-    }
-
-    private BigDecimal parseNumber(String raw) {
-        try {
-            return new BigDecimal(raw.trim());
-        } catch (Exception e) {
-            throw new RuntimeException("Cannot parse env var value '" + raw + "' as number");
-        }
-    }
-
-    private Boolean parseBoolean(String raw) {
-        String clean = raw.trim().toLowerCase();
-        if (clean.equals("true")) {
-            return Boolean.TRUE;
-        }
-        if (clean.equals("false")) {
-            return Boolean.FALSE;
-        }
-        throw new RuntimeException("Cannot parse env var value '" + raw + "' as boolean");
+        return ValueCoercion.coerce(envValue, targetType, "env var value");
     }
 }

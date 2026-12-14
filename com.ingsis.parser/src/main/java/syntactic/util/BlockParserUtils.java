@@ -13,7 +13,6 @@ import result.IncorrectResult;
 import result.Result;
 import syntactic.Parser;
 import token.SymbolType;
-import token.Token;
 import tokenstream.TokenStream;
 
 public final class BlockParserUtils {
@@ -24,7 +23,7 @@ public final class BlockParserUtils {
             Parser<StatementNode> statementParser,
             SymbolType openBrace,
             SymbolType closeBrace) {
-        Result<TokenStream> openRes = consumeSymbol(stream, openBrace);
+        Result<TokenStream> openRes = SymbolStreams.consume(stream, openBrace);
         if (!openRes.isCorrect()) {
             return Result.failure(((IncorrectResult<TokenStream>) openRes).error());
         }
@@ -40,7 +39,7 @@ public final class BlockParserUtils {
             Parser<StatementNode> parser,
             SymbolType closeBrace,
             List<StatementNode> statements) {
-        if (isNextSymbol(stream, closeBrace)) {
+        if (SymbolStreams.isNext(stream, closeBrace)) {
             return finishBlock(stream, closeBrace, statements);
         }
         if (stream.isEmpty()) {
@@ -57,23 +56,9 @@ public final class BlockParserUtils {
         return parseBlockStatements((TokenStream) step.next(), parser, closeBrace, statements);
     }
 
-    private static Result<TokenStream> consumeSymbol(TokenStream stream, SymbolType symbol) {
-        Result<IterationStep<Token>> res = stream.consume(symbol.tokenType());
-        if (!res.isCorrect())
-            return Result.failure(((IncorrectResult<IterationStep<Token>>) res).error());
-        return Result.success(
-                (TokenStream) ((CorrectResult<IterationStep<Token>>) res).value().next());
-    }
-
-    private static boolean isNextSymbol(TokenStream stream, SymbolType symbol) {
-        Result<Token> peek = stream.peek(0);
-        return peek.isCorrect()
-                && SymbolType.isSymbol(((CorrectResult<Token>) peek).value(), symbol);
-    }
-
     private static Result<IterationStep<List<StatementNode>>> finishBlock(
             TokenStream stream, SymbolType closeBrace, List<StatementNode> statements) {
-        Result<TokenStream> closeRes = consumeSymbol(stream, closeBrace);
+        Result<TokenStream> closeRes = SymbolStreams.consume(stream, closeBrace);
         if (!closeRes.isCorrect())
             return Result.failure(((IncorrectResult<TokenStream>) closeRes).error());
         return Result.success(

@@ -11,7 +11,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import formatter.FormatContext;
 import formatter.rule.LineBreakAfterStatementRule;
-import formatter.rule.LinesAfterPrintlnRule;
 import formatter.rule.LinesBeforePrintlnRule;
 import formatter.support.FormatContextBuilder;
 import org.junit.jupiter.api.DisplayName;
@@ -177,44 +176,5 @@ class LineBreakRulesUnitTest {
 
         // Then
         assertFalse(unset || notPrintln || midStatement || nullTokens);
-    }
-
-    @Test
-    @DisplayName(
-            "Given: LinesAfterPrintlnRule after a println with 1 configured | When: formatting the"
-                    + " separator after ';' | Then: leaves one empty line and resets its state")
-    void linesAfterPrintlnRule_whenAfterPrintln_thenAddsLinesAndResets() {
-        // Given
-        LinesAfterPrintlnRule rule = new LinesAfterPrintlnRule();
-        FormatContext ctx = FormatContextBuilder.unset().lineBreaksAfterPrintln(1).build();
-        rule.setAfterPrintln(true);
-
-        // When
-        boolean applies = rule.applies(SEMI, LET, ctx);
-        String separator = rule.formatSeparator(SEMI, LET, " ", ctx);
-
-        // Then
-        assertTrue(applies);
-        assertEquals("\n\n", separator);
-        assertFalse(rule.isAfterPrintln());
-    }
-
-    @Test
-    @DisplayName(
-            "Given: LinesAfterPrintlnRule | When: no println was seen or config is unset | Then:"
-                    + " the rule does not apply")
-    void linesAfterPrintlnRule_whenNotAfterPrintlnOrUnset_thenDoesNotApply() {
-        // Given
-        LinesAfterPrintlnRule rule = new LinesAfterPrintlnRule();
-        FormatContext ctx = FormatContextBuilder.unset().lineBreaksAfterPrintln(1).build();
-
-        // When
-        boolean noPrintln = rule.applies(SEMI, LET, ctx);
-        rule.setAfterPrintln(true);
-        boolean unset = rule.applies(SEMI, LET, UNSET);
-        boolean notSemicolon = rule.applies(ID, LET, ctx) || rule.applies(null, LET, ctx);
-
-        // Then
-        assertFalse(noPrintln || unset || notSemicolon);
     }
 }

@@ -20,8 +20,4 @@ public final class TokenMatchers {
         Set<TokenType> typeSet = Set.of(types);
         return token -> token != null && typeSet.contains(token.type());
     }
-
-    public static Predicate<Token> isTypeAndValue(TokenType type, String expectedValue) {
-        return token -> isType(type).test(token) && expectedValue.equals(token.value());
-    }
 }

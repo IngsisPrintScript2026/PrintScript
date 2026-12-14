@@ -4,10 +4,7 @@
 
 package parser.integration;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.math.BigDecimal;
@@ -30,7 +27,6 @@ import position.SourceRange;
 import result.CorrectResult;
 import result.Result;
 import semantic.SemanticChecker;
-import semantic.SemanticStep;
 import semantic.environment.SemanticEnvironment;
 
 class SemanticCheckerIntegrationTest {
@@ -205,11 +201,5 @@ class SemanticCheckerIntegrationTest {
 
         // Then: passes semantic validation
         assertTrue(progRes.isCorrect());
-
-        // When & Then: SemanticStep fields
-        SemanticStep step = new SemanticStep(call, new SemanticEnvironment(), null);
-        assertEquals(call, step.node());
-        assertNotNull(step.updatedEnv());
-        assertNull(step.nextStream());
     }
 }

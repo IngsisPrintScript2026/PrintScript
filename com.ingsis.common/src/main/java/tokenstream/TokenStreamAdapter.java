@@ -6,12 +6,8 @@ package tokenstream;
 
 import iterator.IterationStep;
 import java.util.List;
-import java.util.function.Predicate;
-import result.CorrectResult;
-import result.IncorrectResult;
 import result.Result;
 import token.Token;
-import token.TokenType;
 
 public final class TokenStreamAdapter implements TokenStream {
 
@@ -24,11 +20,6 @@ public final class TokenStreamAdapter implements TokenStream {
     }
 
     @Override
-    public Result<IterationStep<Token>> next() {
-        return consume();
-    }
-
-    @Override
     public Result<IterationStep<Token>> consume() {
         if (isEmpty()) {
             return Result.failure("EOF: Se alcanzó el fin del flujo de tokens.");
@@ -36,25 +27,6 @@ public final class TokenStreamAdapter implements TokenStream {
         Token currentToken = tokens.get(pointer);
         TokenStream nextStream = new TokenStreamAdapter(tokens, pointer + 1);
         return Result.success(new IterationStep<>(currentToken, nextStream));
-    }
-
-    @Override
-    public Result<IterationStep<Token>> consume(TokenType expectedType) {
-        return consume(token -> token != null && token.type() == expectedType);
-    }
-
-    @Override
-    public Result<IterationStep<Token>> consume(Predicate<Token> matcher) {
-        return switch (peek(0)) {
-            case IncorrectResult<Token>(String err) ->
-                    Result.failure(
-                            err.startsWith("Lexical error") ? err : "Unexpected end of file");
-            case CorrectResult<Token>(Token token) ->
-                    matcher.test(token)
-                            ? consume()
-                            : Result.failure(
-                                    "Unexpected token '" + token.value() + "' " + token.range());
-        };
     }
 
     @Override

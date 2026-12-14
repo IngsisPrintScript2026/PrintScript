@@ -6,12 +6,10 @@ package tokenstream;
 
 import iterator.IterationStep;
 import iterator.SafeIterator;
-import java.util.function.Predicate;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
 import token.Token;
-import token.TokenType;
 
 public final class LazyTokenStream implements TokenStream {
 
@@ -71,11 +69,6 @@ public final class LazyTokenStream implements TokenStream {
     }
 
     @Override
-    public Result<IterationStep<Token>> next() {
-        return consume();
-    }
-
-    @Override
     public Result<IterationStep<Token>> consume() {
         if (currentNode == null || currentNode.token == null) {
             if (currentNode != null && currentNode.error != null && !currentNode.isEof) {
@@ -86,25 +79,6 @@ public final class LazyTokenStream implements TokenStream {
         Token currentToken = currentNode.token;
         TokenStream nextStream = new LazyTokenStream(currentNode.nextNode(), pointer + 1);
         return Result.success(new IterationStep<>(currentToken, nextStream));
-    }
-
-    @Override
-    public Result<IterationStep<Token>> consume(TokenType expectedType) {
-        return consume(token -> token != null && token.type() == expectedType);
-    }
-
-    @Override
-    public Result<IterationStep<Token>> consume(Predicate<Token> matcher) {
-        return switch (peek(0)) {
-            case IncorrectResult<Token>(String err) ->
-                    Result.failure(
-                            err.startsWith("Lexical error") ? err : "Unexpected end of file");
-            case CorrectResult<Token>(Token token) ->
-                    matcher.test(token)
-                            ? consume()
-                            : Result.failure(
-                                    "Unexpected token '" + token.value() + "' " + token.range());
-        };
     }
 
     @Override

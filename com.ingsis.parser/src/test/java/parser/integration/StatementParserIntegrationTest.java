@@ -16,15 +16,16 @@ import node.CallFunctionNode;
 import node.DeclarationKeywordNode;
 import node.ExpressionNode;
 import node.NumberLiteralNode;
-import node.ProgramNode;
+import node.StatementNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import parser.support.Sources;
 import position.Position;
 import result.CorrectResult;
 import result.IncorrectResult;
 import result.Result;
 import syntactic.Parser;
-import syntactic.SyntacticParser;
+import syntactic.parser.ParserFactory;
 import syntactic.parser.literal.IdentifierParser;
 import syntactic.parser.literal.NumberLiteralParser;
 import syntactic.parser.literal.StringLiteralParser;
@@ -35,7 +36,7 @@ import token.TokenType;
 import tokenstream.TokenStreamAdapter;
 import version.Version;
 
-class SyntacticParserIntegrationTest {
+class StatementParserIntegrationTest {
 
     private final Position pos = new Position(1, 1);
 
@@ -53,9 +54,9 @@ class SyntacticParserIntegrationTest {
 
     @Test
     @DisplayName(
-            "Given: SyntacticParser | When: parsing let declaration | Then: emits ProgramNode with"
+            "Given: the statement parser | When: parsing let declaration | Then: emits a"
                     + " DeclarationKeywordNode")
-    void syntacticParser_whenParsingLetDeclaration_thenEmitsProgramNodeWithDeclaration() {
+    void statementParser_whenParsingLetDeclaration_thenEmitsDeclaration() {
         // Given: tokens for "let x: number = 42;"
         List<Token> tokens =
                 List.of(
@@ -68,19 +69,18 @@ class SyntacticParserIntegrationTest {
                         new Token(TokenType.SEMICOLON, ";", pos, pos));
 
         TokenStreamAdapter tokenStream = new TokenStreamAdapter(tokens, 0);
-        SyntacticParser parser = new SyntacticParser(Version.V_1_0);
+        Parser<StatementNode> parser = ParserFactory.createParser(Version.V_1_0);
 
         // When: parsing token stream
-        Result<IterationStep<ProgramNode>> result = parser.parse(tokenStream);
+        Result<IterationStep<StatementNode>> result = parser.parse(tokenStream);
 
-        // Then: program has 1 declaration statement with identifier "x" and value 42
+        // Then: a declaration statement with identifier "x" and value 42
         assertTrue(result.isCorrect());
-        ProgramNode programNode =
-                ((CorrectResult<IterationStep<ProgramNode>>) result).value().value();
-        assertEquals(1, programNode.statements().size());
+        StatementNode statement =
+                ((CorrectResult<IterationStep<StatementNode>>) result).value().value();
 
-        assertTrue(programNode.statements().getFirst() instanceof DeclarationKeywordNode);
-        DeclarationKeywordNode decl = (DeclarationKeywordNode) programNode.statements().getFirst();
+        assertTrue(statement instanceof DeclarationKeywordNode);
+        DeclarationKeywordNode decl = (DeclarationKeywordNode) statement;
         assertEquals("x", decl.identifierNode().name());
         assertTrue(decl.expressionNode() instanceof NumberLiteralNode);
         assertEquals(new BigDecimal("42"), ((NumberLiteralNode) decl.expressionNode()).rawValue());
@@ -88,9 +88,9 @@ class SyntacticParserIntegrationTest {
 
     @Test
     @DisplayName(
-            "Given: SyntacticParser | When: parsing direct program AST | Then: emits ProgramNode"
-                    + " directly")
-    void syntacticParser_whenParsingDirectProgramAST_thenEmitsProgramNode() {
+            "Given: the syntactic layer | When: parsing a whole token stream | Then: emits every"
+                    + " statement")
+    void syntacticLayer_whenParsingWholeStream_thenEmitsEveryStatement() {
         // Given: tokens for "let x: number = 42;"
         List<Token> tokens =
                 List.of(
@@ -103,15 +103,13 @@ class SyntacticParserIntegrationTest {
                         new Token(TokenType.SEMICOLON, ";", pos, pos));
 
         TokenStreamAdapter tokenStream = new TokenStreamAdapter(tokens, 0);
-        SyntacticParser parser = new SyntacticParser(Version.V_1_0);
 
-        // When: parsing program directly
-        Result<ProgramNode> result = parser.parseProgram(tokenStream);
+        // When: parsing every statement
+        Result<List<StatementNode>> result = Sources.statements(Version.V_1_0, tokenStream);
 
-        // Then: returns ProgramNode directly
+        // Then: returns the single statement
         assertTrue(result.isCorrect());
-        ProgramNode programNode = ((CorrectResult<ProgramNode>) result).value();
-        assertEquals(1, programNode.statements().size());
+        assertEquals(1, ((CorrectResult<List<StatementNode>>) result).value().size());
     }
 
     @Test
@@ -186,22 +184,24 @@ class SyntacticParserIntegrationTest {
 
     @Test
     @DisplayName(
-            "Given: SyntacticParser error handling | When: stream is null, empty, or contains"
+            "Given: statement parser error handling | When: stream is null, empty, or contains"
                     + " invalid syntax | Then: fails with syntactic error")
-    void syntacticParser_whenStreamIsInvalidOrEmpty_thenFailsGracefully() {
-        // Given: SyntacticParser
-        SyntacticParser parser = new SyntacticParser(Version.V_1_0);
+    void statementParser_whenStreamIsInvalidOrEmpty_thenFailsGracefully() {
+        // Given: the statement parser
+        Parser<StatementNode> parser = ParserFactory.createParser(Version.V_1_0);
 
         // When & Then: null and empty stream fail
-        assertFalse(parser.parseStatement(null).isCorrect());
-        assertFalse(parser.parseStatement(new TokenStreamAdapter(List.of(), 0)).isCorrect());
+        assertFalse(parser.parse(null).isCorrect());
+        assertFalse(parser.parse(new TokenStreamAdapter(List.of(), 0)).isCorrect());
 
         // When & Then: invalid consecutive semicolons fail
         List<Token> invalidTokens =
                 List.of(
                         new Token(TokenType.SEMICOLON, ";", pos, pos),
                         new Token(TokenType.SEMICOLON, ";", pos, pos));
-        assertFalse(parser.parseProgram(new TokenStreamAdapter(invalidTokens, 0)).isCorrect());
+        assertFalse(
+                Sources.statements(Version.V_1_0, new TokenStreamAdapter(invalidTokens, 0))
+                        .isCorrect());
         assertFalse(parser.parse(new TokenStreamAdapter(invalidTokens, 0)).isCorrect());
     }
 }

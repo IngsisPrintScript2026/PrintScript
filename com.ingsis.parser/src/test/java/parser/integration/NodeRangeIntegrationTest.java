@@ -7,11 +7,11 @@ package parser.integration;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.fail;
 
+import java.util.List;
 import node.AssignNode;
 import node.CallFunctionNode;
 import node.DeclarationKeywordNode;
 import node.Node;
-import node.ProgramNode;
 import node.StatementNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,6 @@ import position.Position;
 import position.SourceRange;
 import result.CorrectResult;
 import result.IncorrectResult;
-import syntactic.SyntacticParser;
 import version.Version;
 
 class NodeRangeIntegrationTest {
@@ -30,9 +29,11 @@ class NodeRangeIntegrationTest {
     }
 
     private static StatementNode firstStatement(String source) {
-        return switch (new SyntacticParser(Version.V_1_2).parseProgram(Sources.tokens(source))) {
-            case CorrectResult<ProgramNode>(ProgramNode program) -> program.statements().get(0);
-            case IncorrectResult<ProgramNode>(String error) -> fail("Parsing failed: " + error);
+        return switch (Sources.statements(Version.V_1_2, Sources.tokens(source))) {
+            case CorrectResult<List<StatementNode>>(List<StatementNode> statements) ->
+                    statements.get(0);
+            case IncorrectResult<List<StatementNode>>(String error) ->
+                    fail("Parsing failed: " + error);
         };
     }
 
