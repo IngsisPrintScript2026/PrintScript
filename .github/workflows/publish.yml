@@ -126,3 +126,22 @@ jobs:
         run: |
           git tag "v${{ steps.release_version.outputs.version }}"
           git push origin "v${{ steps.release_version.outputs.version }}"
+
+  deploy-engine:
+    name: Deploy the engine with the new version
+    needs: publish
+    runs-on: ubuntu-latest
+    steps:
+      # El engine toma PrintScript con latest.release al compilar: redesplegarlo lleva la
+      # versión nueva a dev y prod. Al arrancar, el engine publica su versión en Redis y el
+      # snippet-service revalida todos los snippets (lint y tests) si es nueva.
+      - name: Trigger engine-service CD (dev and prod)
+        env:
+          GH_TOKEN: ${{ secrets.ENGINE_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::Falta el secret ENGINE_DEPLOY_TOKEN: el engine no se redespliega solo."
+            exit 0
+          fi
+          gh workflow run cd-dev.yml -R IngsisPrintScript2026/engine-service --ref dev
+          gh workflow run cd-prod.yml -R IngsisPrintScript2026/engine-service --ref main
