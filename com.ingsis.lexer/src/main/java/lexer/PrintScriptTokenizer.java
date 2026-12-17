@@ -55,15 +55,28 @@ public class PrintScriptTokenizer implements Tokenizer {
     }
 
     private boolean isPrefix(String text) {
-        if (text.startsWith("\"") || text.startsWith("'")) {
-            return isUnfinishedString(text);
+        char first = text.charAt(0);
+        if (first == '"' || first == '\'') {
+            if (text.length() == 1) {
+                return true;
+            }
+            boolean closed = text.endsWith(String.valueOf(first));
+            boolean escaped = text.endsWith("\\" + first);
+            return !closed || escaped;
         }
-        return text.matches("^\\d+\\.$");
-    }
-
-    private boolean isUnfinishedString(String text) {
-        char quote = text.charAt(0);
-        String quoteStr = String.valueOf(quote);
-        return text.length() == 1 || !text.endsWith(quoteStr) || text.endsWith("\\" + quoteStr);
+        int length = text.length();
+        if (length < 2) {
+            return false;
+        }
+        if (text.charAt(length - 1) != '.') {
+            return false;
+        }
+        for (int i = 0; i < length - 1; i++) {
+            char c = text.charAt(i);
+            if (c < '0' || c > '9') {
+                return false;
+            }
+        }
+        return true;
     }
 }
