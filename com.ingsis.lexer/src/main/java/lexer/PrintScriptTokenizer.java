@@ -16,6 +16,7 @@ import token.tokenize.TokenizeResult;
 import token.tokenizer.Tokenizer;
 
 public class PrintScriptTokenizer implements Tokenizer {
+  private static final String DECIMAL_PREFIX="^\\d+\\.$";
     private final TokenTypeMatcher tokenMatcher;
 
     public PrintScriptTokenizer(TokenTypeMatcher tokenMatcher) {
@@ -58,7 +59,7 @@ public class PrintScriptTokenizer implements Tokenizer {
         if (text.startsWith("\"") || text.startsWith("'")) {
             return isUnfinishedString(text);
         }
-        return text.matches("^\\d+\\.$");
+        return text.matches( DECIMAL_PREFIX );
     }
 
     private boolean isUnfinishedString(String text) {
